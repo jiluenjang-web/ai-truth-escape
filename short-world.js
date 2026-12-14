@@ -1,4 +1,5 @@
 const shortRoomFiles = {
+  page47: page47.files,
   interview: Object.fromEntries(Object.keys(interviewClips).map((id) => [
     `clip-${id.toLowerCase()}`, [t("錄音片段 {0}", id), () => {
       const content = element('div', 'case-stack');
@@ -30,6 +31,7 @@ const shortRoomFiles = {
   ])),
 };
 const shortConsoleNames = {
+  page47: page47.desk,
   interview: t("錄音剪接台"),
   notice: t("志工報到櫃台"),
   photo: t("照片定位台"),
@@ -37,6 +39,7 @@ const shortConsoleNames = {
   'harbor-radio': t("通聯比對台"),
 };
 const shortSearchObjectives = {
+  page47: page47.goal,
   interview: t("在錄音室找齊三段錄音，注意每段的聲音和逐字稿。"),
   notice: t("沿著活動中心查看舊海報、工作群草稿、核准回條和入口看板。"),
   photo: t("找到轉傳的暴雨照、巡查方位圖和巡查相簿。"),
@@ -186,7 +189,7 @@ async function enterShortRoom() {
     if (!shortRenderer) {
       const [{ createClassroom }, { createShortScene }] = await Promise.all([
         import('./classroom.js?v=short-rooms'),
-        import('./short-scenes.js'),
+        import('./short-scenes.js?v=proof'),
       ]);
       if (request !== shortRoomRequest || scene !== activeShort) return;
       shortRenderer = createClassroom({

@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
 
 const palettes = {
+  page47: { wall: '#41475e', floor: '#302b35', dark: '#191e2c', desk: '#975e42', accent: '#ffcd82', light: '#ffe6c9' },
   interview: { wall: '#42394d', floor: '#30283a', dark: '#251f2e', desk: '#6b5357', accent: '#f0ad8f', light: '#f1cfb4' },
   notice: { wall: '#6a7153', floor: '#4c5545', dark: '#343c29', desk: '#85734c', accent: '#e2d69b', light: '#fbedd4' },
   photo: { wall: '#3c5d64', floor: '#30464d', dark: '#263a41', desk: '#537175', accent: '#9de4e2', light: '#cae6f1' },
@@ -101,7 +102,35 @@ export function createShortScene(scene, id) {
   for (const z of [-4.7, -.7, 3.55]) box(0, 4.19, z, 3.5, .09, .24, light, scene, false);
   label(shortCases[id].scene, 0, 3.62, -6.94, 5);
 
-  if (id === 'interview') {
+  if (id === 'page47') {
+    // City windows behind the copy desk.
+    for (const x of [-3.55, 3.55]) {
+      display(x, 2.36, -6.88, 3.2, 2.22, '#273058');
+      for (let i = 0; i < 7; i++) {
+        const px = x - 1.32 + i * .44;
+        const h = .48 + ((i * 3 + (x > 0 ? 2 : 0)) % 7) * .22;
+        box(px, 1.25 + h / 2, -6.76, .43, h, .04, dark);
+        for (let j = 0; j < h - .2; j += .23)
+          box(px, 1.4 + j, -6.73, .16, .07, .02, (i + Math.round(j * 4)) % 3 ? '#687493' : accent, scene, false);
+      }
+      box(x, 2.36, -6.69, .09, 2.25, .08, dark);
+    }
+    for (const [point, key, code] of [[left, 'bulletin', 'L-08'], [right, 'report', 'N-12'], [rearRight, 'session', 'AI  /  21:15']]) {
+      const [x, z] = point;
+      table(point);
+      if (key === 'session') {
+        display(x, 1.5, z - .28, 1.65, .84, '#213f46');
+        for (let i = 0; i < 3; i++) box(x + (i % 2 ? .22 : -.22), 1.22 + i * .15, z - .17, .92, .08, .02, i % 2 ? accent : '#80ccc6');
+        box(x, 1.02, z + .28, 1.2, .06, .32, dark);
+      } else {
+        display(x, 1.46, z - .28, 1.56, .78, '#b28a62');
+        for (const dx of [-.44, 0, .44]) box(x + dx, 1.35, z - .16, .37, .39, .02, '#f4e5c5');
+        folder(x, z + .2);
+      }
+      label(code, x, 1.7, z - .14, 1.22);
+      prop(key, point, 2.15, 2, 1.15, 2.23, z - .1);
+    }
+  } else if (id === 'interview') {
     for (const x of [-4.26, -3.18, -2.1, 2.1, 3.18, 4.26]) {
       box(x, 2.58, -6.91, .94, 1.91, .21, dark);
       for (let i = 0; i < 7; i++) box(x, 1.81 + i * .23, -6.79, .83, .056, .047, '#534259');

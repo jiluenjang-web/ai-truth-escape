@@ -1,4 +1,5 @@
 const shortCases = {
+  page47: page47.card,
   interview: { title: t("被剪接的訪談"), scene: t("社區錄音室"), action: t("重排錄音片段"), icon: '▥',
     intro: t("短影片說受訪者支持取消夜間公車。找出剪接點，還原他說的話。") },
   notice: { title: t("失效的活動公告"), scene: t("市民活動中心"), action: t("核對公告版本"), icon: '▤',
@@ -129,6 +130,7 @@ function shortClue(title, paragraphs) {
 
 function shortHint(id, state) {
   if (state.done) return t("已完成查證。可回首頁選另一則短篇。");
+  if (id === "page47") return page47.hint(state);
   if (Object.hasOwn(harborCases, id)) return harborCases[id].hint(state);
   if (id === 'interview') return state.reconstructed ? t("比對「我支持」接的是哪個動作，再看最後一段的「不」。")
     : t("片頭有主持人的聲音，最後才有椅子聲。用這兩個聲響確定頭尾。");
@@ -191,7 +193,7 @@ function renderShortCase() {
 }
 
 function shortPuzzle(id) {
-  return harborCases[id]?.play ?? { interview: interviewCase, notice: noticeCase, photo: photoCase }[id];
+  return harborCases[id]?.play ?? { page47: page47.play, interview: interviewCase, notice: noticeCase, photo: photoCase }[id];
 }
 
 function shortRecording(file, label) {
@@ -340,6 +342,7 @@ function photoCase(state, inRoom = false) {
 
 function shortOutcome(id, inRoom = false) {
   const answers = {
+    page47: page47.outcome,
     interview: [t("訪談已還原"), t("他支持調整路線，也明確反對取消夜間公車。短片把兩段接起來，剪掉中間的話和「但我不支持」。")],
     notice: [t("報到指引已更新"), t("11/14 15:30 到 B 館。場務回條核准第 2 版，B 館 16:00 才對外開放，志工要提前半小時。")],
     photo: [t("照片來源已確認"), t("拍攝點是 C2 南岸碼頭。雙拱橋、條紋潮位塔、橘色浮標和水位共同指向 08/19 的防汛演練紀錄。這張舊照無法證明今天的水位。")],
@@ -350,6 +353,7 @@ function shortOutcome(id, inRoom = false) {
   heading.id = inRoom ? 'short-room-outcome' : 'short-outcome';
   heading.tabIndex = -1;
   panel.append(heading, element('p', null, copy));
+  if (id === "page47") panel.append(element("p", "short-quote", page47.lesson));
   if (Object.hasOwn(harborCases, id)) panel.append(harborDebrief(id, shortState));
   panel.append(button(t("重玩這則短篇"), () => {
     shortState[id] = { view: shortState[id].view };
@@ -365,4 +369,5 @@ function shortOutcome(id, inRoom = false) {
   return panel;
 }
 
+byId("play-proof").addEventListener("click", () => openShortCase("page47"));
 drawCaseCards();
