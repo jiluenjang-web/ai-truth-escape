@@ -222,6 +222,7 @@ function buildFile(code, { collapsed = false, onFull } = {}) {
   const card = element(collapsed ? 'details' : 'article', collapsed ? 'source case-file' : 'room-file case-file');
   card.append(element(collapsed ? 'summary' : 'h3', null, title),
     element('p', 'source-date', file.time), ...file.lines.map((line) => element('p', null, line)));
+  if (code === 'C') card.append(chatPhoto());
   if (code === 'E') card.append(buildComparison(onFull));
   return card;
 }
@@ -475,7 +476,7 @@ function buildEnding() {
   actions.append(button(t("前往深夜電台"), nextChapter, 'primary'), button(t("回首頁換難度"), chooseDifficulty, 'secondary'));
   wrap.append(element('p', 'case-tag', t("{0}・第一關完成", modeLabel())),
     element('p', null, t("原本只是兩間教室自願試用投影設備。轉傳者拿裁掉欄名的展示圖和志工問卷，拼成「全校要用 AI 打分」的說法。正式通知晚一步出現，原貼文更正後，舊圖仍留在其他群組。")),
-    events, actions);
+    events, chatPhoto(), element('p', 'reply', trailText('裁圖的來源查到了，但誰拍了第二張照片？帶著附件編號去電台查收件簿。','The crop is explained. Who took the second photo? Check the attachment ID against the radio intake log.')), actions);
   return wrap;
 }
 

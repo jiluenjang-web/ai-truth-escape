@@ -6,7 +6,7 @@ const chapters = [
   { name: t("地下檔案庫"), puzzle: t("把暗號翻成路線，找回更正資料"), stations: {
     'archive-index': t("檔案索引"), legend: t("路線圖例"), dispatch: t("傳送台"),
   } },
-  { name: t("校園新聞編輯室"), puzzle: t("直播前五分鐘：比對截圖，查證三句更正稿"), stations: {
+  { name: t("校園新聞編輯室"), puzzle: trailText('比對截圖、追查照片來源，完成四句更正稿','Align the crop, trace the photo and verify four corrections'), stations: {
     'compare-desk': t("截圖比對台"), 'source-desk': t("證據桌"), 'news-desk': t("直播編輯台"),
   } },
 ];
@@ -86,6 +86,9 @@ function chapterNotebook() {
     card.append(element('h3', null, title), element('p', null, copy));
     wrap.append(card);
   }
+  wrap.append(chatPhoto());
+  if (chapterFound.has('station-log')) wrap.append(element('p', 'reply', relay));
+  if (clearedChapters.has(2)) wrap.append(element('p', 'reply', vault));
   if (chapter === newsroomChapter) wrap.append(buildNewsSources(false));
   return wrap;
 }
@@ -104,6 +107,7 @@ function chapterStation(id) {
   updateProgress();
   const file = element('article', 'room-file');
   file.append(element('h3', null, data[0]), element('p', null, data[1]));
+  if (id === 'station-log') file.append(element('p', 'reply', relay));
   return file;
 }
 
@@ -243,10 +247,10 @@ function chapterEnding() {
   const wrap = element('div', 'case-stack');
   if (chapter === 1) {
     wrap.append(element('p', null, t("播音台送出了四段暗號：{0}。檔案庫的傳送台會用到它們。", cueOrder.map((id) => cueLabels[id]).join(listDivider))),
-      button(t("前往地下檔案庫"), nextChapter, 'primary'));
+      element('p', 'reply', relay), button(t("前往地下檔案庫"), nextChapter, 'primary'));
   } else if (chapter === 2) {
     wrap.append(element('p', null, t("傳送台找回了 D09 原圖和澄清錄音。校園新聞即將直播，你要用這些資料核對更正稿。")),
-      button(t("前往校園新聞編輯室"), nextChapter, 'primary'));
+      element('p', 'reply', vault), button(t("前往校園新聞編輯室"), nextChapter, 'primary'));
   } else {
     wrap.append(buildBroadcastEnding(), button(t("從第一關再玩一次"), restart, 'primary'), button(t("回首頁換難度"), chooseDifficulty, 'secondary'));
   }

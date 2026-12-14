@@ -1,4 +1,6 @@
 const newsroomSources = {
+  chain: { title: trailText('照片交接紀錄','Photo handoffs'), copy: photoPath },
+  generator: { title: trailText('原檔製作紀錄','Production log'), copy: production },
   original: { title: t("檔案庫回傳的 D09 原圖"), copy: t("傳送台 B4 回傳完整的設備展示畫面。上方寫著「裝置連線率」，畫面右上標示為樣本資料。") },
   F: { title: t("投影主機匯出紀錄"), copy: caseFiles.F.lines[1] },
   A: { title: t("試用會議紀錄"), copy: caseFiles.A.lines.slice(0, 2).join(sentenceGap) },
@@ -20,9 +22,16 @@ const newsroomClaims = [
   { topic: t("舊圖為什麼還在傳？"), options: [t("16:45 改的是原貼文。16:22 已經轉去別群的舊圖仍會流傳。"), t("16:45 更新後，所有群組的舊圖都被系統換掉了。"), t("舊圖是教務處重新發出來的。")],
     answer: 0, sources: ['radio', 'H'], hint: t("找出一份有轉傳時間的紀錄，還有一份能確認更正只改了哪裡的當事人說法。"),
     reaction: t("觀眾貼回別群仍看得到的舊圖，追問：「原文已經改了，為什麼我這裡還是舊的？」") },
+  { topic: trailText('投影幕照片證明了什麼？','What does the classroom photo prove?'),
+    options: [trailText('同學親自拍到評分系統。','A student photographed the grading system.'),
+      trailText('有人用裁圖當參考，讓 AI 生成教室照，把連線率變成了專注力分數。','Someone used the crop to generate a classroom photo with AI, relabeling connectivity as attention.'),
+      trailText('只裁掉了照片邊框，畫面內容沒有改。','Only the edges were cropped. The screen is unchanged.')],
+    answer: 1, sources: ['chain','generator'],
+    hint: trailText('一份紀錄追到原檔，另一份說明它怎麼製作。','Trace the file and document how it was made.'),
+    reaction: trailText('觀眾問：怎麼知道製作紀錄對應的是群組那張照片？','How do you know the log belongs to this photo?') },
 ];
 
-const blankNewsroom = () => ({ x: 68, y: 26, aligned: false, sourcesRead: false,
+const blankNewsroom = () => ({ trace: photoSteps.map(() => ""), x: 68, y: 26, aligned: false, sourcesRead: false,
   rows: newsroomClaims.map(() => ({ choice: null, sources: ['', ''] })) });
 let newsDraft = blankNewsroom();
 
@@ -36,7 +45,13 @@ function restoreNewsroom(data) {
     if (Number.isFinite(data[axis])) newsDraft[axis] = Math.max(0, Math.min(100, data[axis]));
   }
   newsDraft.aligned = data.aligned === true;
-  newsDraft.sourcesRead = data.sourcesRead === true;
+  newsDraft.trace = photoSteps.map(([, values], i) => values.includes(data.trace?.[i]) ? data.trace[i] : '');
+  newsDraft.sourcesRead = traceMatches() && data.sourcesRead === true;
+  if (clearedChapters.has(newsroomChapter) && (!data.trace || data.legacy)) {
+    // Preserve completed legacy runs with their original ending.
+    newsDraft.legacy = true;
+    newsDraft.sourcesRead = true;
+  }
   newsroomClaims.forEach((claim, index) => {
     const row = data.rows?.[index];
     if (!row) return;
@@ -54,7 +69,7 @@ function newsroomStationComplete(id, cleared) {
 function newsroomHint(guided, cleared) {
   if (cleared) return t("有證據的更正已播出。從出口可以重看報導。");
   if (!newsDraft.aligned) return guided ? t("到截圖比對台，把小圖拖進虛線框，讓兩個 92% 重疊，再確認對位。") : t("數字一樣不代表是同一份檔案。試著讓轉傳圖的筆畫和角標與原圖吻合。");
-  if (!newsDraft.sourcesRead) return guided ? t("截圖對上了。去證據桌讀前三關留下的資料，再開直播編輯台。") : t("還缺可帶上直播的原始資料。找找除了圖像之外還能證明什麼。");
+  if (!newsDraft.sourcesRead) return trailText("到證據桌追查照片。", "Go to the evidence desk. ") + traceHint(guided);
   const pending = newsroomClaims.findIndex((claim, index) => !verifiedLine(claim, newsDraft.rows[index]));
   if (pending < 0) return t("稿件和引用都已就緒，可以確認查證並播出。");
   return guided ? newsroomClaims[pending].hint : t("替每一句話選兩份能互相補足的證據。只引述群組說法，無法證明消息是真的。");
@@ -150,11 +165,9 @@ function buildNewsComparison() {
 
 function buildNewsSources(markRead, draggable = false) {
   const wrap = element('div', 'news-sources');
-  if (markRead && !newsDraft.sourcesRead) {
-    newsDraft.sourcesRead = true;
-    updateProgress();
-  }
+  if (markRead) return photoDesk();
   for (const [id, file] of Object.entries(newsroomSources)) {
+    if (['chain','generator'].includes(id) && (!newsDraft.sourcesRead || newsDraft.legacy)) continue;
     const card = element('details', 'news-source');
     const label = element('summary', null, file.title);
     const copy = id === 'original' && !newsDraft.aligned ? t("原圖已回傳，先在截圖比對台確認轉傳圖的位置。") : file.copy;
@@ -184,9 +197,9 @@ function buildNewsDesk() {
   ];
   const drafts = element('ul', 'news-headlines');
   drafts.append(...headlines.map((copy) => element('li', null, copy)));
-  wrap.append(element('p', 'case-tag', t("直播前五分鐘")), element('p', null, t("編輯收到兩版稿件。重寫下面三句話，每句附上兩份能支持它的證據。")), drafts);
+  wrap.append(element('p', 'case-tag', t("直播前五分鐘")), element('p', null, trailText('核對四句更正稿，每句附上兩份證據。','Verify four corrections with two sources each.')), drafts);
   if (!newsDraft.aligned || !newsDraft.sourcesRead) {
-    wrap.append(element('p', 'reply', t("稿件暫不能送出。先在截圖比對台完成對位，再查看證據桌。")));
+    wrap.append(element('p', 'reply', trailText('先完成截圖對位，再到證據桌調閱照片製作紀錄。完成後重新開啟直播編輯台。','Align the crop and unlock the production log at the evidence desk. Then reopen this desk.')));
     return wrap;
   }
   const files = element('details', 'practice news-files');
@@ -271,7 +284,8 @@ function buildBroadcastEnding() {
   const wrap = element('section', 'news-panel case-stack');
   wrap.append(element('p', 'case-tag', t("{0}・四關全通過", modeLabel())), element('h3', null, t("校園新聞更正報導")));
   const report = element('ol', 'news-report');
-  for (const claim of newsroomClaims) {
+  if (!newsDraft.legacy) wrap.append(chatPhoto(), element('p', 'reply', photoPath), element('p', null, production));
+  for (const claim of newsDraft.legacy ? newsroomClaims.slice(0,3) : newsroomClaims) {
     const line = element('li', null, claim.options[claim.answer]);
     line.append(element('small', null, t("查證來源：{0}", claim.sources.map((id) => newsroomSources[id].title).join(listDivider))));
     report.append(line);

@@ -547,7 +547,7 @@ const englishText = {
   "主線故事・四關密室逃脫": "Main Story · Four Escape Rooms",
   "你被 AI": "Were You",
   "騙了嗎？": "Fooled by AI?",
-  "群組瘋傳學校要用 AI 打分。從一張截圖出發，找出傳言是怎麼來的。": "A group chat says the school will use AI to grade students. Follow one screenshot to find out where the rumor began.",
+  "群組瘋傳學校要用 AI 打分。一張截圖、一張教室照，兩個 92%。照片真的是現場拍的嗎？": "A group chat says the school will use AI to grade students. A screenshot and a classroom photo both say 92%. Was the photo really taken in class?",
   "繼續遊戲": "Continue",
   "開始新一輪後，會覆蓋上次的主線存檔。": "Starting a new run replaces the previous main-story save.",
   "選擇難度": "Select difficulty",

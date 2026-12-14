@@ -243,3 +243,7 @@ body.in-room > :is(.topbar,main,footer){display:none}
 .news-outcome:not(:empty) { padding: .7rem .85rem; background: #302836; border-inline-start: .25rem solid #f5a28c; }
 .news-outcome ul { margin: .45rem 0 0; padding-inline-start: 1.25rem; }
 @media (max-width: 520px) { .news-citations { grid-template-columns: 1fr; } }
+
+.chat-photo { margin: .5rem 0; width: min(100%, 32rem); background: #142431; border-radius: .7rem; overflow: hidden; border: 1px solid #496579; }
+.chat-photo img { display: block; width: 100%; height: auto; }
+.chat-photo figcaption { padding: .65rem .85rem; color: #ebf4fc; line-height: 1.6; }
