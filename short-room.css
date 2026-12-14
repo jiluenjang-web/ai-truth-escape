@@ -1,0 +1,15 @@
+.short-room .room-actions { flex-wrap: wrap; justify-content: flex-end; }
+.short-room .room-guide { max-width: min(20rem, 48vw); }
+#short-room-progress { color: #deebe4; line-height: 1.45; }
+.short-dialog-body { padding: 1rem; }
+.short-dialog-body .short-work { padding: .75rem; }
+.short-dialog-body table { margin-top: .1rem; }
+.short-dialog-body .room-file + .room-file { margin-top: .2rem; }
+#short-room-status:empty { display: none; }
+@media (max-width: 600px) {
+  .short-room .room-top { align-items: flex-start; }
+  .short-room .room-name { min-width: 6.25rem; }
+  .short-room .room-guide { top: 6.1rem; max-width: min(13rem, 59vw); }
+  .short-room .room-guide button { margin-top: .22rem; padding: .35rem .55rem; }
+  .short-dialog-body { padding: .6rem; }
+}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在四關 3D 密室與獨立短篇裡找線索，破解被剪接的訪談、錯誤公告和被借用的照片。">
+  <title>你被 AI 騙了嗎？｜假訊息密室逃脫</title>
+  <link rel="preload" href="noto-serif-tc.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lobby.css?v=harbor">
+  <link rel="stylesheet" href="harbor.css?v=short-rooms">
+  <link rel="stylesheet" href="short-room.css">
+  <script src="english.js?v=short-rooms" defer></script>
+  <script src="locale.js" defer></script>
+  <script src="case-data.js?v=language" defer></script>
+  <script src="projection-art.js?v=language" defer></script>
+  <script src="campaign.js?v=language" defer></script>
+  <script src="newsroom.js?v=language" defer></script>
+  <script src="progress-hints.js?v=language" defer></script>
+  <script src="save-game.js?v=language" defer></script>
+  <script src="game.js?v=language" defer></script>
+  <script src="harbor-cases.js?v=rooms" defer></script>
+  <script src="short-cases.js?v=short-rooms" defer></script>
+  <script src="short-world.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">◉</span> 真相調查室</div>
+    <div class="page-actions">
+      <a id="case-nav" class="lobby-nav" href="#short-cases">短篇案件</a>
+      <div class="clock"><span id="clock-label">調查計時</span><time id="timer">15:00</time></div>
+      <a class="language-switch" data-language-switch href="?lang=en" lang="en">English</a>
+    </div>
+  </header>
+  <main>
+    <section id="lobby" aria-labelledby="case-title">
+      <div class="lobby-hero">
+        <div class="lobby-copy">
+          <p class="lobby-kicker">主線故事・四關密室逃脫</p>
+          <h1 id="case-title" tabindex="-1">你被 AI<br> <em>騙了嗎？</em></h1>
+          <p class="lobby-logline">群組瘋傳學校要用 AI 打分。從一張截圖出發，找出傳言是怎麼來的。</p>
+          <div class="lobby-actions">
+            <button class="primary" id="resume-run" type="button" hidden>繼續遊戲</button>
+            <button class="primary" id="show-new-run" type="button" aria-expanded="false" aria-controls="new-run">開始主線</button>
+          </div>
+          <p class="lobby-save-line" id="saved-run-summary" hidden></p>
+          <p id="room-status" class="mode-note" role="status"></p>
+        </div>
+      </div>
+      <div id="new-run" class="lobby-setup" hidden>
+        <p id="overwrite-note" class="entry-note" hidden>開始新一輪後，會覆蓋上次的主線存檔。</p>
+        <fieldset class="difficulty-picker" id="difficulty-picker">
+          <legend>選擇難度</legend>
+          <div class="difficulty-options">
+            <label><input type="radio" name="difficulty" value="normal" checked><span><strong>普通</strong><small>有下一步指引</small></span></label>
+            <label><input type="radio" name="difficulty" value="hard"><span><strong>困難</strong><small>自己把線索串起來</small></span></label>
+          </div>
+        </fieldset>
+        <div class="entry-actions"><button class="primary" id="enter-room" type="button">開始 3D 逃脫</button><button class="secondary" id="start" type="button">用清單玩</button></div>
+      </div>
+      <section id="short-cases" class="lobby-cases" aria-labelledby="short-cases-title">
+        <div class="lobby-section-title"><h2 id="short-cases-title">短篇案件</h2><p>每則都能獨立遊玩</p></div>
+        <div class="harbor-shelf">
+          <div class="harbor-shelf-title"><h3>港口停航傳言</h3><p>同一則消息，兩條調查路線</p></div>
+          <div id="harbor-case-cards" class="short-case-cards"></div>
+        </div>
+        <div id="short-case-cards" class="short-case-cards"></div>
+      </section>
+      <details class="lobby-help">
+        <summary>怎麼玩？</summary>
+        <div id="how-content" class="case-stack">
+          <p>主線有 3D 和清單兩種玩法。3D 版走近物件後點擊或按 E，清單版直接點道具。找到的資料會收進線索本。</p>
+          <p>前一關的線索會在下一關用到。卡住時按「提示」，遊戲會依目前進度給你方向。主線與短篇各自在同一瀏覽器自動存檔。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="short-game" aria-labelledby="short-title" hidden></section>
+
+    <section id="investigation" aria-labelledby="investigation-title" hidden>
+      <div class="section-head">
+        <div id="investigation-title" tabindex="-1"><p class="case-tag" id="flat-difficulty">普通模式</p><h2 id="flat-scene-title">校園教室・清單版</h2><p id="flat-intro">到各處找資料，再用推理板把證據串起來。</p><p id="flat-status" role="status"></p></div>
+        <div class="flat-actions"><button class="secondary" id="return-room" type="button">切換到 3D 場景</button><button class="secondary" id="flat-change-difficulty" type="button">回首頁</button><div class="progress-label"><span id="flat-progress" aria-live="polite">資料 0/8・推理 0/4</span></div></div>
+      </div>
+      <p class="reply mode-route" id="flat-route" aria-live="polite" hidden></p>
+      <p id="flat-save-status" class="case-feedback" role="status" hidden></p>
+      <div class="flat-hint-bar">
+        <button class="secondary" id="flat-hint-button" type="button" aria-expanded="false" aria-controls="flat-progress-hint">提示</button>
+        <p id="flat-progress-hint" class="progress-hint" role="status" hidden></p>
+      </div>
+      <div id="flat-stations" class="case-stations"></div>
+      <section class="submit-bar" aria-labelledby="flat-case-title">
+        <div><h3 id="flat-case-title">把真相拼起來</h3><p id="flat-case-note"></p></div>
+        <div class="entry-actions"><button class="primary" id="flat-open-board" type="button">打開線索本</button><button class="secondary" id="flat-open-ending" type="button">查看出口</button></div>
+      </section>
+      <section class="panel case-flat-panel" id="flat-board" hidden></section>
+      <section class="panel case-flat-panel" id="flat-ending" hidden></section>
+    </section>
+  </main>
+  <footer>期末專案原型 <span>／</span> 校名、角色與檔案皆為虛構。</footer>
+
+  <section id="room" class="room" aria-label="3D 密室" hidden>
+    <div id="room-stage" class="room-stage" tabindex="0" aria-label="第一人稱視角" aria-describedby="room-controls"></div>
+    <div id="room-markers" class="room-markers" aria-hidden="true"></div>
+    <div class="room-crosshair" aria-hidden="true"></div>
+    <header class="room-top">
+      <div class="room-name"><span class="case-tag" id="room-difficulty">普通模式</span><h2 id="room-scene-title">校園調查室</h2></div>
+      <div class="room-actions"><span class="room-time"><time id="room-timer">15:00</time><span id="room-clock-label">調查計時</span></span><button class="secondary" id="room-notebook" type="button">線索本 <span id="room-found">0/8</span></button><button class="secondary" id="room-flat" type="button">清單版</button><button class="secondary" id="room-home" type="button">首頁</button><a class="language-switch" data-language-switch href="?lang=en" lang="en">English</a></div>
+    </header>
+    <aside class="room-guide" aria-label="調查目標">
+      <h3>調查進度</h3>
+      <ul id="room-guide"></ul>
+      <p id="room-next" class="room-next"></p>
+      <p id="room-progress" aria-live="polite">已證明 0 / 4 項推理</p>
+      <button class="question room-help" id="room-help" type="button">怎麼玩？</button>
+      <button class="secondary room-help room-hint-button" id="room-hint-button" type="button">提示</button>
+      <p id="room-save-status" class="case-feedback" role="status" hidden></p>
+    </aside>
+    <div class="room-bottom">
+      <p id="room-controls"><span class="keyboard-controls">WASD 走路 · 拖滑鼠或用方向鍵轉頭 · 走近後點物件或按 E</span><span class="touch-controls">左側拖動走路 · 右側滑動轉頭 · 走近後輕點物件</span></p>
+      <button class="primary" id="room-interact" type="button" hidden>調查</button>
+    </div>
+    <div class="joystick" id="room-joystick" aria-hidden="true"><span></span></div>
+  </section>
+
+  <dialog id="room-dialog" class="room-dialog" aria-labelledby="room-dialog-title">
+    <header><div><p class="case-tag" id="room-dialog-tag"></p><h2 id="room-dialog-title" tabindex="-1"></h2></div><div class="room-dialog-actions"><button class="secondary" id="dialog-hint-button" type="button" aria-expanded="false" aria-controls="dialog-progress-hint">提示</button><button class="secondary" id="room-close" type="button">回到場景</button></div></header>
+    <p id="dialog-progress-hint" class="progress-hint dialog-progress-hint" role="status" hidden></p>
+    <div id="room-dialog-body"></div>
+  </dialog>
+
+  <section id="short-room" class="room short-room" aria-labelledby="short-room-title" hidden>
+    <div id="short-stage" class="room-stage" tabindex="0" aria-label="第一人稱視角" aria-describedby="short-controls"></div>
+    <div id="short-markers" class="room-markers" aria-hidden="true"></div>
+    <div class="room-crosshair" aria-hidden="true"></div>
+    <header class="room-top">
+      <div class="room-name"><span class="case-tag">短篇案件</span><h2 id="short-room-title"></h2></div>
+      <div class="room-actions">
+        <button class="secondary" id="short-notebook" type="button">線索本 <span id="short-found"></span></button>
+        <button class="secondary" id="short-flat" type="button">清單版</button>
+        <button class="secondary" id="short-home" type="button">首頁</button>
+        <a class="language-switch" data-language-switch href="?lang=en" lang="en">English</a>
+      </div>
+    </header>
+    <aside class="room-guide short-guide" aria-label="調查目標">
+      <p id="short-room-progress" aria-live="polite"></p>
+      <button class="secondary room-help" id="short-room-hint" type="button">提示</button>
+      <p id="short-room-save-status" class="case-feedback" role="status" hidden></p>
+    </aside>
+    <div class="room-bottom">
+      <p id="short-controls"><span class="keyboard-controls">WASD 走路 · 拖滑鼠或用方向鍵轉頭 · 走近後點物件或按 E</span><span class="touch-controls">左側拖動走路 · 右側滑動轉頭 · 走近後輕點物件</span></p>
+      <button class="primary" id="short-interact" type="button" hidden>調查</button>
+    </div>
+    <div class="joystick" id="short-joystick" aria-hidden="true"><span></span></div>
+  </section>
+  <dialog id="short-dialog" class="room-dialog" aria-labelledby="short-dialog-title">
+    <header>
+      <div><p class="case-tag" id="short-dialog-tag"></p><h2 id="short-dialog-title" tabindex="-1"></h2></div>
+      <button class="secondary" id="short-close" type="button">回到場景</button>
+    </header>
+    <div id="short-dialog-body" class="short-dialog-body"></div>
+  </dialog>
+</body>
+</html>
