@@ -1,3 +1,4 @@
+import { furnishStation } from './river-station.js';
 import * as THREE from './vendor/three.module.min.js';
 import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
 
@@ -58,7 +59,7 @@ export function createShortScene(scene, id) {
     const title = shortStationTitle(id, key);
     stations.push({ id: key, title, x, z, y: signY + .15, hit: [width, height, depth, height / 2] });
     solids.push({ x, z, w: width, d: depth });
-    label(title, x, signY, labelFace, Math.min(width, 2.7));
+    if (id !== "photo") label(title, x, signY, labelFace, Math.min(width, 2.7));
   }
 
   function table([x, z], width = 2.15) {
@@ -94,13 +95,13 @@ export function createShortScene(scene, id) {
   scene.add(key);
   box(0, -.11, 0, 11.4, .22, 14.35, floor);
   box(0, 4.33, 0, 11.4, .17, 14.35, dark);
-  box(0, 2.14, -7.06, 11.4, 4.28, .17, wall);
+  if (id !== "photo") box(0, 2.14, -7.06, 11.4, 4.28, .17, wall);
   for (const side of [-1, 1]) {
     box(side * 5.64, 2.14, 0, .18, 4.28, 14.35, wall);
     box(side * 5.52, .12, 0, .15, .24, 14.02, dark);
   }
   for (const z of [-4.7, -.7, 3.55]) box(0, 4.19, z, 3.5, .09, .24, light, scene, false);
-  label(shortCases[id].scene, 0, 3.62, -6.94, 5);
+  label(shortCases[id].scene, 0, 3.62, id === "photo" ? -6.825 : -6.94, 5);
 
   if (id === 'page47') {
     // City windows behind the copy desk.
@@ -173,11 +174,7 @@ export function createShortScene(scene, id) {
     label('16:00', board[0], 1.75, board[1] + .104, 1.31);
     prop('arrival-board', board, 1.76, 2.21, .85, 2.32, board[1] + .12);
   } else {
-    for (const x of [-3.65, 3.65]) {
-      display(x, 2.68, -6.88, 2.25, 1.54, '#476d75');
-      box(x, 2.24, -6.78, 2.18, .13, .03, '#679396');
-      for (const dx of [-.55, .55]) box(x + dx, 2.68, -6.77, .055, 1.5, .04, dark);
-    }
+    furnishStation(scene, solids);
     table(left);
     display(left[0], 1.59, left[1] - .23, 1.94, 1.3, '#375f65');
     const photo = new THREE.TextureLoader().load('./river-evidence.jpg');
@@ -232,5 +229,5 @@ export function createShortScene(scene, id) {
   stations.push({ id: 'door', title: shortStationTitle(id, 'door'), x: -3.65, z: 6.74, y: 2.59,
     hit: [1.99, 3.12, .33, 1.56] });
 
-  return { door, solids, stations, spawn: { x: 0, z: 4.55 } };
+  return { door, solids, stations, spawn: { x: 0, z: id === "photo" ? 6.15 : 4.55 } };
 }
