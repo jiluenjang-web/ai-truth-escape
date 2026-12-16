@@ -1,5 +1,5 @@
 import { nightRoom } from './night-rooms.js';
-import { loadKenneyDisplay } from './kenney-glb.js';
+import { ferryArchive } from './ferry-archive.js';
 import * as THREE from './vendor/three.module.min.js';
 
 export function createHarborScene(scene, id) {
@@ -45,6 +45,8 @@ export function createHarborScene(scene, id) {
     if (obstacle) solids.push({ x, z, w: obstacle[0], d: obstacle[1] });
   }
 
+  if (!radio) ferryArchive(scene, solids);
+  else {
   scene.background = new THREE.Color('#142527');
   scene.fog = new THREE.Fog('#142527', 16, 29);
   scene.add(new THREE.HemisphereLight(radio ? '#d3defa' : '#d9f0e3', '#606075', 2.2));
@@ -74,37 +76,23 @@ export function createHarborScene(scene, id) {
   for (const x of [-windowWidth / 6, windowWidth / 6]) box(x, 2.5, -6.79, .065, 1.48, .07, frame);
 
   nightRoom(scene,solids,id);
-  if (!radio) {
-    // A lit scale model sits on the panoramic-window shelf as a focal detail
-    // for the ferry archive room. The original licensed GLB stays in assets/source.
-    box(0, 1.725, -6.55, 2.54, .075, .34, '#253b34');
-    box(0, 1.773, -6.55, 2.39, .022, .28, '#c5a978');
-    loadKenneyDisplay(scene, 'ship-ocean-liner-small.glb', [0, 1.79, -6.55], .12)
-      .then((model) => {
-        model.rotation.y = Math.PI / 2;
-        model.traverse((part) => {
-          if (!part.isMesh) return;
-          part.material = part.material.clone();
-          part.material.emissive = new THREE.Color('#23332c');
-          part.material.emissiveIntensity = .22;
-        });
-      })
-      .catch((error) => console.warn('Ferry display model unavailable', error));
   }
   if(radio){
     station('sign-out',-3.55,1.3,2.27,[2.2,2.06,1.18,1.03],[2.18,1.12]);
     station('dispatch-log',3.55,1.55,2.34,[1.95,2.24,1.27,1.12],[1.95,1.23]);
     station('captions',3.52,-2.05,2.36,[2.2,2.14,1.2,1.07],[2.17,1.12]);
   }else{
-    station('weekly-ledger',-3.55,1.42,2.66,[2.2,2.5,1.34,1.25],[2.18,1.32]);
+    station('weekly-ledger',-3.55,1.42,2.38,[2.2,2.22,1.34,1.11],[2.18,1.32]);
     station('rain-ledger',3.46,1.37,2.29,[2.28,2.06,1.18,1.03],[2.25,1.12]);
   }
   const consoleZ = -4.8;
   station('console', 0, consoleZ, 2.28, [3.1, 2.14, 1.3, 1.07], [3.1, 1.12]);
 
+  if (radio) {
   box(-5.12, 2.16, 7.05, .99, 4.32, .19, wall);
   box(1.44, 2.16, 7.05, 8.14, 4.32, .19, wall);
   box(-3.65, 3.71, 7.05, 2.12, 1.21, .19, wall);
+  }
   box(-3.65, 1.41, 8.16, 3.64, 2.82, .15, accent);
   const door = new THREE.Group();
   door.position.set(-4.64, 0, 6.99);
