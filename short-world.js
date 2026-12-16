@@ -189,7 +189,7 @@ async function enterShortRoom() {
     if (!shortRenderer) {
       const [{ createClassroom }, { createShortScene }] = await Promise.all([
         import('./classroom.js?v=short-rooms'),
-        import('./short-scenes.js?v=river1'),
+        import('./short-scenes.js?v=river2'),
       ]);
       if (request !== shortRoomRequest || scene !== activeShort) return;
       shortRenderer = createClassroom({

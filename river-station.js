@@ -1,3 +1,4 @@
+import { fittings } from './patrol-fittings.js';
 import * as T from './vendor/three.module.min.js';
 
 export function furnishStation(scene, solids) {
@@ -98,49 +99,20 @@ export function furnishStation(scene, solids) {
     part(cx,.49,6.05,.76,.084,.03,orange);
   }
   solids.push({x:3.11,z:6.5,w:3.36,d:.96});
-  // A printed survey board matching the playable nine-cell map.
-  panel(3.5,1.56,1.37,1.6,.93,c=>{
-    c.fillStyle='#cfccaa';c.fillRect(0,0,1024,512);
-    c.strokeStyle='#438798';c.lineWidth=156;c.beginPath();c.moveTo(-10,227);c.bezierCurveTo(340,380,610,125,1040,271);c.stroke();
-    c.font='bold 46px monospace';
-    for(let i=0;i<9;i++){
-      let a=i%3*341,b=Math.floor(i/3)*170;
-      c.strokeStyle='#253e42';c.lineWidth=5;c.strokeRect(a,b,341,170);
-      c.fillStyle='#19353c';c.fillText('ABC'[Math.floor(i/3)]+(i%3+1),a+23,b+65);
-      c.fillStyle='#c94c28';c.beginPath();c.arc(a+186,b+98,14,0,Math.PI*2);c.fill();
-    }
-    c.fillStyle='#1d4245';c.fillText('↑ N',886,70);
-  });
+  fittings(scene,part,panel);
   // Console instruments and handwritten logbooks.
   for(const tx of [-3.55,3.5,0]){
     const tz=tx===0?-4.8:tx<0?1.42:1.48;
-    part(tx,.92,tz+.58,tx?2.15:3.2,.13,.045,wood);
-    part(tx,.73,tz,.1,.4,.1,navy);
     if(tx){
       part(tx-.35,1.009,tz+.27,.68,.035,.45,wood);
       part(tx-.35,1.031,tz+.27,.6,.012,.4,cream);
-      for(let i=0;i<6;i++)part(tx-.39,1.04,tz+.14+i*.05,.39,.003,.012,steel);
-      part(tx+.06,1.04,tz+.27,.04,.04,.43,orange);
+      for(let i=0;i<6;i++)part(tx-.39,1.04,tz+.14+i*.05,.29+(i%3)*.03,.003,.004,steel);
+
       part(tx+.73,1.15,tz+.22,.18,.32,.18,cream,0,0,'rod');
       part(tx+.73,1.31,tz+.22,.154,.01,.154,'#4f3029',0,0,'rod');
       part(tx+.84,1.17,tz+.22,.16,.19,.16,cream,0,0,'ring');
     }
   }
-  for(let j=0;j<3;j++)for(let i=0;i<5;i++){
-    const bx=2.85+i*.32,by=.56+j*.58;
-    part(bx,by+.04,-1.38,.17,.13,.02,cream);
-    part(bx,by-.083,-1.38,.07,.07,.02,navy,0,Math.PI/2,'rod');
-  }
-  panel(0,1.51,-5.03,2.34,.87,c=>{
-    c.fillStyle='#102935';c.fillRect(0,0,1024,512);
-    c.fillStyle='#8eeede';c.font='bold 60px monospace';c.fillText('RIVER   /   LIVE',38,83);
-    c.fillStyle='#ffb150';c.fillText('●',921,83);
-    for(let i=0;i<16;i++){
-      c.fillStyle='#234555';c.fillRect(40+i*62,130,2,314);if(i%3===0)c.fillRect(40,130+i*20,940,2);
-    }
-    c.fillStyle='#83d9cf';
-    for(let i=0;i<940;i++)c.fillRect(40+i,290+62*Math.sin(i*.012)+23*Math.sin(i*.051),3,9);
-  });
   for(const {kind,lit,items} of batches.values()){
     const mesh=new T.InstancedMesh(shapes[kind],lit?new T.MeshLambertMaterial():new T.MeshBasicMaterial(),items.length);
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c);});

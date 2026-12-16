@@ -1,4 +1,4 @@
-import { furnishStation } from './river-station.js';
+import { furnishStation } from './river-station.js?v=2';
 import * as THREE from './vendor/three.module.min.js';
 import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
 
@@ -175,7 +175,6 @@ export function createShortScene(scene, id) {
     prop('arrival-board', board, 1.76, 2.21, .85, 2.32, board[1] + .12);
   } else {
     furnishStation(scene, solids);
-    table(left);
     display(left[0], 1.59, left[1] - .23, 1.94, 1.3, '#375f65');
     const photo = new THREE.TextureLoader().load('./river-evidence.jpg');
     photo.colorSpace = THREE.SRGBColorSpace;
@@ -183,37 +182,27 @@ export function createShortScene(scene, id) {
     print.position.set(left[0], 1.59, left[1] - .126);
     scene.add(print);
     prop('river-photo', left, 2.18, 2.26, 1.15, 2.44, left[1] - .09);
-    table(right);
-    display(right[0], 1.56, right[1] - .23, 1.63, .95, '#416766');
-    for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
-      box(right[0] - .51 + col * .51, 1.26 + row * .3, right[1] - .124, .47, .26, .02, row === 1 ? '#6597a2' : '#8ba99b');
-    }
     prop('survey-map', right, 2.18, 2.13, 1.15, 2.22);
-    box(rearRight[0], 1.12, rearRight[1], 2.08, 2.24, .93, dark);
-    for (const y of [.37, .95, 1.53]) {
-      box(rearRight[0], y, rearRight[1] + .48, 1.82, .09, .52, desk);
-      for (let i = 0; i < 5; i++) {
-        box(rearRight[0] - .68 + i * .32, y + .19, rearRight[1] + .57, .24, .32, .32, ['#84917c', '#967b63', '#607c85'][i % 3]);
-      }
-    }
     prop('photo-archive', rearRight, 2.11, 2.3, 1.05, 2.31, rearRight[1] + .61);
   }
 
   const [consoleX, consoleZ] = console;
-  table(console, 3.2);
-  display(consoleX, 1.51, consoleZ - .35, 2.36, .89, id === 'interview' ? '#5e435d' : '#3c6262');
-  if (id === 'interview') {
-    for (let i = 0; i < 19; i++) {
-      const h = .09 + Math.abs(Math.cos(i * 1.23)) * .58;
-      box(-1.05 + i * .116, 1.52, consoleZ - .246, .055, h, .015, accent, scene, false);
+  if (id !== 'photo') {
+    table(console, 3.2);
+    display(consoleX, 1.51, consoleZ - .35, 2.36, .89, id === 'interview' ? '#5e435d' : '#3c6262');
+    if (id === 'interview') {
+      for (let i = 0; i < 19; i++) {
+        const h = .09 + Math.abs(Math.cos(i * 1.23)) * .58;
+        box(-1.05 + i * .116, 1.52, consoleZ - .246, .055, h, .015, accent, scene, false);
+      }
+    } else {
+      for (let row = 0; row < 3; row++) {
+        box(-.68, 1.28 + row * .23, consoleZ - .246, .17, .14, .016, accent, scene, false);
+        box(.24, 1.28 + row * .23, consoleZ - .246, 1.36, .065, .016, '#9cb5aa', scene, false);
+      }
     }
-  } else {
-    for (let row = 0; row < 3; row++) {
-      box(-.68, 1.28 + row * .23, consoleZ - .246, .17, .14, .016, accent, scene, false);
-      box(.24, 1.28 + row * .23, consoleZ - .246, 1.36, .065, .016, '#9cb5aa', scene, false);
-    }
+    for (let i = 0; i < 11; i++) box(-1.11 + i * .22, 1.012, consoleZ + .28, .15, .036, .115, i % 3 ? '#a69a89' : accent);
   }
-  for (let i = 0; i < 11; i++) box(-1.11 + i * .22, 1.012, consoleZ + .28, .15, .036, .115, i % 3 ? '#a69a89' : accent);
   prop('console', console, 3.2, 2.12, 1.19, 2.35, consoleZ - .21);
 
   box(-5.12, 2.16, 7.05, .99, 4.32, .19, wall);
