@@ -247,6 +247,87 @@ export function nightRoom(scene,solids,id){
         for(let j=0;j<9;j++)o(480+Math.sin(j*2)*j*32,420+Math.cos(j*2)*j*32,8,j%3?mint:gold);
       });
       for(let k=0;k<18;k++)add(-4.4+k*.099,.458,-2.209,.048,.39,.042,dark);
+    }else{
+      // Weekly ledger stand and a bank of brass-handled index drawers.
+      shadow(-3.55,.014,1.42,2.96,1.84);
+      bevel(-3.55,1.232,1.42,2.138,2.464,.905,.047,'white',oak);
+      print(-3.55,1.836,1.877,1.964,1.063,(r,t,o,H)=>{
+        strip(r,t,H,tr('渡輪週報   /   所有班次','Ferry log   /   All sailings'));
+        t(tr('週別','Week'),48,159,47,accent);t(tr('停航','Cancelled'),392,159,45,accent);t(tr('總班次','Total'),730,159,45,accent);
+        [ferryLedger[0],ferryLedger[2]].forEach((row,i)=>{
+          const y=261+114*i;
+          r(29,y-71,899,97,i?trim:slate,9);
+          t(i?tr('本週','This week'):tr('上週','Last week'),55,y,53,paper);
+          t(String(row.cancellations),478,y,60,paper);t(String(row.total),737,y,60,paper);
+        });
+        t('HARBOUR    /    WEEKLY ARCHIVE',50,H-34,33,mint);
+      });
+      for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+        const a=-4.301+i*.501,y=.281+j*.36;
+        bevel(a,y,1.911,.477,.337,.103,.017,trim);
+        add(a,y+.061,1.977,.278,.101,.02,gold);
+        add(a,y+.061,1.992,.245,.073,.011,paper);
+        for(const s of [-1,1])add(a+s*.108,y-.069,2.021,.03,.032,.121,gold);
+        add(a,y-.069,2.079,.248,.035,.035,gold);
+      }
+      table(3.46,1.37,2.25);
+      lamp(2.571,1.199);stack(4.192,1.316);
+      clipboard(3.482,1.285,tr('雨天複查','Rain review'),'RAIN   /   03',
+        [tr('本週  ·  複查班次','This week • review only'),tr('複查總數  12 班','12 sailings reviewed'),tr('停航  3 班','3 cancelled'),tr('非全航線班表','Partial list')]);
+      terminal(0,-4.8,2.023,(r,t,o,H)=>{
+        strip(r,t,H,tr('轉傳圖   /   待查證','Forwarded chart   /   Unverified'));
+        [2,25].forEach((v,i)=>{
+          const y=123+i*127;
+          t(i?tr('雨天複查','Rain only'):tr('上週全部','Last week'),38,y+52,42,paper,207);
+          r(278,y,20*v,64,i?gold:mint,4);t(v+'%',300+20*v,y+51,51,paper);
+        });
+        t(tr('兩組資料的範圍相同嗎？','Do the two samples match?'),38,383,38,mint);
+      });
+      // Display model of the passenger ferry and a route diagram.
+      table(-3.47,-2.363,2.19);solids.push({x:-3.47,z:-2.363,w:2.19,d:1.12});
+      const x=-3.47,z=-2.33;
+      bevel(x,1.053,z,2,.103,.728,.043,dark);
+      for(const s of [-1,1])add(x+s*.51,1.162,z,.078,.151,.36,gold);
+      bevel(x,1.312,z,1.867,.268,.563,.13,red);
+      bevel(x,1.44,z,1.924,.223,.601,.102,paper);
+      bevel(x-.092,1.64,z,1.489,.249,.503,.059,paper);
+      bevel(x-.092,1.773,z,1.573,.056,.543,.02,trim);
+      bevel(x+.31,1.866,z,.551,.161,.432,.04,paper);
+      for(const s of [-1,1]){
+        for(let i=0;i<13;i++)add(x-.842+i*.139,1.593,z+s*.301,.012,.148,.012,paper);
+        for(const y of [1.605,1.667])add(x-.012,y,z+s*.301,1.69,.012,.012,paper);
+        for(let i=0;i<10;i++)add(x-.729+i*.14,1.657,z+s*.253,.092,.103,.017,dark);
+        for(let i=0;i<3;i++)add(x+.162+i*.144,1.884,z+s*.219,.109,.076,.02,trim);
+        for(let i=0;i<11;i++)add(x-.753+i*.148,1.438,z+s*.296,.054,.022,.054,trim,rod,0,Math.PI/2);
+      }
+      for(const a of [-.547,-.29]){
+        add(x+a,1.939,z,.181,.302,.181,red,rod);
+        add(x+a,2.067,z,.187,.064,.187,dark,rod);
+      }
+      add(x+.331,2.113,z,.019,.377,.019,gold,rod);
+      add(x+.426,2.247,z,.168,.101,.014,red);
+      table(3.47,-2.363,2.19);solids.push({x:3.47,z:-2.363,w:2.19,d:1.12});
+      bevel(3.47,1.565,-2.704,1.997,1.125,.081,.037,'white',oak);
+      print(3.47,1.565,-2.659,1.91,1.031,(r,t,o,H,c)=>{
+        r(0,0,960,H,'#194558');
+        for(let i=0;i<24;i++)r(i*42,0,1,H,'#3b6474');
+        for(let i=0;i<14;i++)r(0,i*42,960,1,'#3b6474');
+        for(let i=0;i<960;i++){
+          r(i,H,1,-93-54*Math.sin(i*.012)-11*Math.sin(i*.087),'#699c89');
+          r(i,0,1,101+53*Math.sin(i*.009)+9*Math.sin(i*.072),'#699c89');
+        }
+        r(0,0,960,65,trim);t(tr('渡輪航線示意圖','Ferry route map'),27,48,42,paper);
+        c.strokeStyle=gold;c.lineWidth=6;c.setLineDash([14,9]);c.beginPath();
+        for(const [x,y] of [[94,369],[251,282],[486,297],[666,222],[861,192]])c.lineTo(x,y);
+        c.stroke();
+        for(const [x,y,name] of [[94,369,'A1'],[486,297,'B2'],[861,192,'B4']]){
+          o(x,y,21,paper);o(x,y,12,red);t(name,x-25,y-37,38,paper);
+        }
+      });
+      stack(2.81,-2.21);stack(4.117,-2.2);
+      add(3.478,1.036,-2.132,.633,.066,.367,trim);
+      add(3.478,1.073,-2.132,.587,.011,.33,paper);
+      for(let j=0;j<6;j++)add(3.455,1.081,-2.245+j*.042,.394,.005,.006,slate);
     }
   }
   finish();

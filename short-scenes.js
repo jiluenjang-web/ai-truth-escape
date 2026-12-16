@@ -3,7 +3,7 @@ import { studio } from './studio.js';
 import { civicHall } from './civic-hall.js?v=studio1';
 import { furnishStation } from './river-station.js?v=2';
 import * as THREE from './vendor/three.module.min.js';
-import { createHarborScene } from './harbor-scenes.js?v=archive2';
+import { createHarborScene } from './harbor-scenes.js?v=night1';
 
 const palettes = {
   page47: { wall: '#41475e', floor: '#302b35', dark: '#191e2c', desk: '#975e42', accent: '#ffcd82', light: '#ffe6c9' },
