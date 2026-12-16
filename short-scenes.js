@@ -1,8 +1,9 @@
+import { nightRoom } from './night-rooms.js';
 import { studio } from './studio.js';
 import { civicHall } from './civic-hall.js?v=studio1';
 import { furnishStation } from './river-station.js?v=2';
 import * as THREE from './vendor/three.module.min.js';
-import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
+import { createHarborScene } from './harbor-scenes.js?v=night1';
 
 const palettes = {
   page47: { wall: '#41475e', floor: '#302b35', dark: '#191e2c', desk: '#975e42', accent: '#ffcd82', light: '#ffe6c9' },
@@ -61,18 +62,6 @@ export function createShortScene(scene, id) {
     const title = shortStationTitle(id, key);
     stations.push({ id: key, title, x, z, y: signY + .15, hit: [width, height, depth, height / 2] });
     solids.push({ x, z, w: width, d: depth });
-    if (id === "page47") label(title, x, signY, labelFace, Math.min(width, 2.7));
-  }
-
-  function table([x, z], width = 2.15) {
-    box(x, .92, z, width, .13, 1.14, desk);
-    for (const sign of [-1, 1]) box(x + sign * (width / 2 - .15), .43, z, .13, .86, 1.05, dark);
-    box(x, .57, z - .46, width - .25, .14, .12, dark);
-  }
-
-  function folder(x, z, tint = accent) {
-    for (let n = 0; n < 3; n++) box(x + .035 * n, 1.015 + .023 * n, z + .032 * n, .54, .022, .6, n ? '#dad7bc' : tint);
-    for (let n = 0; n < 5; n++) box(x + .07, 1.076, z - .1 + n * .076, .37, .008, .017, '#7a7d70');
   }
 
   function display(x, y, z, w, h, color) {
@@ -109,21 +98,10 @@ export function createShortScene(scene, id) {
       }
       box(x, 2.36, -6.69, .09, 2.25, .08, dark);
     }
-    for (const [point, key, code] of [[left, 'bulletin', 'L-08'], [right, 'report', 'N-12'], [rearRight, 'session', 'AI  /  21:15']]) {
-      const [x, z] = point;
-      table(point);
-      if (key === 'session') {
-        display(x, 1.5, z - .28, 1.65, .84, '#213f46');
-        for (let i = 0; i < 3; i++) box(x + (i % 2 ? .22 : -.22), 1.22 + i * .15, z - .17, .92, .08, .02, i % 2 ? accent : '#80ccc6');
-        box(x, 1.02, z + .28, 1.2, .06, .32, dark);
-      } else {
-        display(x, 1.46, z - .28, 1.56, .78, '#b28a62');
-        for (const dx of [-.44, 0, .44]) box(x + dx, 1.35, z - .16, .37, .39, .02, '#f4e5c5');
-        folder(x, z + .2);
-      }
-      label(code, x, 1.7, z - .14, 1.22);
-      prop(key, point, 2.15, 2, 1.15, 2.23, z - .1);
-    }
+    nightRoom(scene,solids,id);
+    prop('bulletin',left,2.15,2.21,1.15,2.33);
+    prop('report',right,2.15,2.04,1.15,2.19);
+    prop('session',rearRight,2.15,2.15,1.15,2.29);
   } else if (id === 'interview') {
     const decks=[[left,'B'],[right,'A'],[rearRight,'C']];
     studio(scene,solids,decks);
@@ -147,17 +125,7 @@ export function createShortScene(scene, id) {
     prop('photo-archive', rearRight, 2.11, 2.3, 1.05, 2.31, rearRight[1] + .61);
   }
 
-  const [consoleX, consoleZ] = console;
-  if (id === 'page47') {
-    table(console, 3.2);
-    display(consoleX, 1.51, consoleZ - .35, 2.36, .89, '#3c6262');
-    for (let row = 0; row < 3; row++) {
-      box(-.68, 1.28 + row * .23, consoleZ - .246, .17, .14, .016, accent, scene, false);
-      box(.24, 1.28 + row * .23, consoleZ - .246, 1.36, .065, .016, '#9cb5aa', scene, false);
-    }
-    for (let i = 0; i < 11; i++) box(-1.11 + i * .22, 1.012, consoleZ + .28, .15, .036, .115, i % 3 ? '#a69a89' : accent);
-  }
-  prop('console', console, 3.2, 2.12, 1.19, 2.35, consoleZ - .21);
+  prop('console', console, 3.2, 2.12, 1.19, 2.35);
 
   box(-5.12, 2.16, 7.05, .99, 4.32, .19, wall);
   box(1.44, 2.16, 7.05, 8.14, 4.32, .19, wall);
@@ -172,5 +140,5 @@ export function createShortScene(scene, id) {
   stations.push({ id: 'door', title: shortStationTitle(id, 'door'), x: -3.65, z: 6.74, y: 2.59,
     hit: [1.99, 3.12, .33, 1.56] });
 
-  return { door, solids, stations, spawn: { x: 0, z: id !== "page47" ? 6.15 : 4.55 } };
+  return { door, solids, stations, spawn: { x: 0, z: 6.15 } };
 }
