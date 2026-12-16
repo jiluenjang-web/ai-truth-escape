@@ -280,6 +280,9 @@ export function createClassroom({ stage, markers, joystick, onTarget, onInteract
       }
       target.marker.dataset.near = String(distance < interactionDistance);
     }
+    if (scene.userData.focusMarkers && closest && closestScore < interactionDistance + .5) {
+      for (const target of targets) if (target !== closest) target.marker.hidden = true;
+    }
     if (closest !== near) {
       near = closest;
       onTarget(near?.id ?? null, near?.title ?? '');

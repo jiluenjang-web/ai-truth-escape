@@ -1,3 +1,4 @@
+import { civicHall } from './civic-hall.js';
 import { furnishStation } from './river-station.js?v=2';
 import * as THREE from './vendor/three.module.min.js';
 import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
@@ -5,7 +6,7 @@ import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
 const palettes = {
   page47: { wall: '#41475e', floor: '#302b35', dark: '#191e2c', desk: '#975e42', accent: '#ffcd82', light: '#ffe6c9' },
   interview: { wall: '#42394d', floor: '#30283a', dark: '#251f2e', desk: '#6b5357', accent: '#f0ad8f', light: '#f1cfb4' },
-  notice: { wall: '#6a7153', floor: '#4c5545', dark: '#343c29', desk: '#85734c', accent: '#e2d69b', light: '#fbedd4' },
+  notice: { wall: '#ddd3b6', floor: '#ada897', dark: '#264841', desk: '#85734c', accent: '#e2d69b', light: '#fff4db' },
   photo: { wall: '#3c5d64', floor: '#30464d', dark: '#263a41', desk: '#537175', accent: '#9de4e2', light: '#cae6f1' },
 };
 
@@ -59,7 +60,7 @@ export function createShortScene(scene, id) {
     const title = shortStationTitle(id, key);
     stations.push({ id: key, title, x, z, y: signY + .15, hit: [width, height, depth, height / 2] });
     solids.push({ x, z, w: width, d: depth });
-    if (id !== "photo") label(title, x, signY, labelFace, Math.min(width, 2.7));
+    if (id !== "photo" && id !== "notice") label(title, x, signY, labelFace, Math.min(width, 2.7));
   }
 
   function table([x, z], width = 2.15) {
@@ -152,27 +153,11 @@ export function createShortScene(scene, id) {
       box(x, 1.53, -5.16, .32, .32, .05, '#80616a');
     }
   } else if (id === 'notice') {
-    for (const x of [-4.15, 4.15]) {
-      display(x, 2.48, -6.9, 1.73, 2.16, '#8b825d');
-      box(x - .47, 2.75, -6.785, .6, 1.25, .033, '#d1b97d');
-      box(x + .34, 2.35, -6.785, .56, .64, .033, '#eddbaf');
-    }
-    display(left[0], 1.39, left[1] - .06, 1.67, 1.49, '#b4845f');
-    for (const y of [1.2, 1.48, 1.76]) box(left[0], y, left[1] + .045, 1.22, .072, .022, '#f2d4aa');
-    box(left[0], .52, left[1], 1.52, .92, .62, dark);
-    prop('forward', left, 1.94, 1.98, .86, 2.27, left[1] + .1);
-    table(right);
-    display(right[0], 1.31, right[1] - .24, 1.3, .55, '#577b69');
-    prop('draft', right, 2.15);
-    table(rearRight);
-    folder(rearRight[0], rearRight[1] + .14, '#ba8d56');
-    box(rearRight[0] + .65, 1.19, rearRight[1] - .16, .39, .39, .36, '#6c7861');
-    prop('receipt', rearRight, 2.15);
-    const board = [-3.52, -2.2];
-    box(board[0], .76, board[1], .82, 1.49, .63, dark);
-    display(board[0], 1.74, board[1], 1.57, .77, '#4d7261');
-    label('16:00', board[0], 1.75, board[1] + .104, 1.31);
-    prop('arrival-board', board, 1.76, 2.21, .85, 2.32, board[1] + .12);
+    civicHall(scene,solids);
+    prop('forward',left,1.94,2.25,.86,2.41);
+    prop('draft',right,2.15,1.85,1.15,2.03);
+    prop('receipt',rearRight,2.15,1.86,1.15,2.03);
+    prop('arrival-board',[-3.52,-2.2],1.76,2.21,.85,2.32);
   } else {
     furnishStation(scene, solids);
     display(left[0], 1.59, left[1] - .23, 1.94, 1.3, '#375f65');
@@ -187,7 +172,7 @@ export function createShortScene(scene, id) {
   }
 
   const [consoleX, consoleZ] = console;
-  if (id !== 'photo') {
+  if (id !== 'photo' && id !== 'notice') {
     table(console, 3.2);
     display(consoleX, 1.51, consoleZ - .35, 2.36, .89, id === 'interview' ? '#5e435d' : '#3c6262');
     if (id === 'interview') {
@@ -218,5 +203,5 @@ export function createShortScene(scene, id) {
   stations.push({ id: 'door', title: shortStationTitle(id, 'door'), x: -3.65, z: 6.74, y: 2.59,
     hit: [1.99, 3.12, .33, 1.56] });
 
-  return { door, solids, stations, spawn: { x: 0, z: id === "photo" ? 6.15 : 4.55 } };
+  return { door, solids, stations, spawn: { x: 0, z: ["photo","notice"].includes(id) ? 6.15 : 4.55 } };
 }

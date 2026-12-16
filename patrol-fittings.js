@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 
 // Stable paper grain and timber patterns across visits.
-function texture(w,h,draw) {
+export function texture(w,h,draw) {
   const canvas=document.createElement('canvas');
   canvas.width=w; canvas.height=h;
   draw(canvas.getContext('2d'));
@@ -51,40 +51,7 @@ function chart(c) {
 
 export function fittings(scene,part,panel) {
   const ink='#152832',steel='#829894',gold='#d4ad66',paper='#f8eacf';
-  const oak=texture(1024,512,c=>{
-    c.fillStyle='#a67048';c.fillRect(0,0,1024,512);
-    for(let j=0;j<920;j++){
-      c.strokeStyle=j%3?'#431c0d26':'#ffd69b45';c.beginPath();
-      for(let x=0;x<=1024;x+=8)c.lineTo(x,j*.56+2*Math.sin(j*.071+x*.014)+Math.sin(x*.03+j*17));
-      c.stroke();
-    }
-  });
-  const shade=texture(128,128,c=>{
-    const g=c.createRadialGradient(64,64,0,64,64,64);
-    g.addColorStop(0,'#050a0cc9');g.addColorStop(.65,'#050a0c69');g.addColorStop(1,'#050a0c00');
-    c.fillStyle=g;c.fillRect(0,0,128,128);
-  });
-  function shadow(x,y,z,w,d) {
-    const s=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
-    s.rotation.x=-Math.PI/2;s.position.set(x,y,z);scene.add(s);
-  }
-  // Round the edge strips only, keeping the large flat faces planar.
-  function bevel(x,y,z,w,h,d,r,color,map=null){
-    const geo=new T.BoxGeometry(w,h,d,5,5,5);
-    const {position:p,normal:n}=geo.attributes;
-    const half=new T.Vector3(w,h,d).multiplyScalar(.5);
-    const a=new T.Vector3(),v=new T.Vector3();
-    for(let i=0;i<p.count;i++){
-      v.fromBufferAttribute(p,i).divide(half);
-      a.copy(v).multiplyScalar(5.01).clampScalar(-1,1);
-      v.addScaledVector(a,-.2).normalize();
-      n.setXYZ(i,v.x,v.y,v.z);
-      a.multiply(half).addScaledVector(new T.Vector3(Math.sign(a.x),Math.sign(a.y),Math.sign(a.z)),-r).addScaledVector(v,r);
-      p.setXYZ(i,a.x,a.y,a.z);
-    }
-    const m=new T.Mesh(geo,new T.MeshLambertMaterial({color,map}));
-    m.position.set(x,y,z);scene.add(m);
-  }
+  const {oak,bevel,shadow}=furniture(scene);
   for(const [x,z,w] of [[3.5,1.48,2.15],[-3.55,1.42,2.15],[0,-4.8,3.2]]){
     bevel(x,.932,z,w,.106,1.15,.027,'white',oak);
     shadow(x,.009,z,w*1.55,2.05);
@@ -175,4 +142,42 @@ export function fittings(scene,part,panel) {
   }
   bevel(1.04,1.04,-4.55,.165,.106,.265,.05,steel);
   part(1.04,1.096,-4.599,.023,.012,.056,ink);
+}
+
+export function furniture(scene){
+  const oak=texture(1024,512,c=>{
+    c.fillStyle='#a67048';c.fillRect(0,0,1024,512);
+    for(let j=0;j<920;j++){
+      c.strokeStyle=j%3?'#431c0d26':'#ffd69b45';c.beginPath();
+      for(let x=0;x<=1024;x+=8)c.lineTo(x,j*.56+2*Math.sin(j*.071+x*.014)+Math.sin(x*.03+j*17));
+      c.stroke();
+    }
+  });
+  const shade=texture(128,128,c=>{
+    const g=c.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'#050a0cc9');g.addColorStop(.65,'#050a0c69');g.addColorStop(1,'#050a0c00');
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+  });
+  function shadow(x,y,z,w,d) {
+    const s=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
+    s.rotation.x=-Math.PI/2;s.position.set(x,y,z);scene.add(s);
+  }
+  // Round the edge strips only, keeping the large flat faces planar.
+  function bevel(x,y,z,w,h,d,r,color,map=null){
+    const geo=new T.BoxGeometry(w,h,d,5,5,5);
+    const {position:p,normal:n}=geo.attributes;
+    const half=new T.Vector3(w,h,d).multiplyScalar(.5);
+    const a=new T.Vector3(),v=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i).divide(half);
+      a.copy(v).multiplyScalar(5.01).clampScalar(-1,1);
+      v.addScaledVector(a,-.2).normalize();
+      n.setXYZ(i,v.x,v.y,v.z);
+      a.multiply(half).addScaledVector(new T.Vector3(Math.sign(a.x),Math.sign(a.y),Math.sign(a.z)),-r).addScaledVector(v,r);
+      p.setXYZ(i,a.x,a.y,a.z);
+    }
+    const m=new T.Mesh(geo,new T.MeshLambertMaterial({color,map}));
+    m.position.set(x,y,z);scene.add(m);
+  }
+  return {oak,bevel,shadow};
 }
