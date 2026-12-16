@@ -50,7 +50,7 @@ const shortSearchObjectives = {
 let shortRenderer;
 let shortSceneId;
 let shortRoomIsOpen = false;
-let shortRoomUnavailable = false;
+let shortRoomRetry = false;
 let shortRoomRequest = 0;
 let nearbyShortStation = null;
 let shortActionPending = false;
@@ -169,17 +169,28 @@ function stopShortRoom() {
 function openShortList(fallback = false) {
   const state = shortState[activeShort];
   stopShortRoom();
-  state.view = 'flat';
+  if (!fallback) state.view = 'flat';
   byId('short-game').hidden = false;
   renderShortCase();
-  if (fallback) byId('short-room-status').textContent = t("這個裝置暫時無法開啟 3D 場景，可以用清單版繼續玩。");
+  if (fallback) byId('short-room-status').textContent = inEnglish
+    ? 'The 3D room did not load. Retry or continue in list view.'
+    : '3D 場景載入失敗。可以按「重試 3D」或繼續用清單玩。';
   saveShortCases();
   byId('short-title').focus();
 }
 
 async function enterShortRoom() {
   const scene = activeShort;
-  if (!Object.hasOwn(shortRoomFiles, scene) || shortRoomIsOpen || shortRoomUnavailable) return;
+  if (!Object.hasOwn(shortRoomFiles, scene) || shortRoomIsOpen) return;
+  if (shortRoomRetry) {
+    // Reload the document to clear failed imports and recreate the WebGL context.
+    saveShortCases();
+    const url = new URL(location.href);
+    url.searchParams.set('retryRoom', scene);
+    url.searchParams.set('build', Date.now());
+    location.replace(url);
+    return;
+  }
   const request = ++shortRoomRequest;
   const action = byId('short-enter-room');
   const status = byId('short-room-status');
@@ -189,7 +200,7 @@ async function enterShortRoom() {
     if (!shortRenderer) {
       const [{ createClassroom }, { createShortScene }] = await Promise.all([
         import('./classroom.js?v=hall1'),
-        import('./short-scenes.js?v=night1'),
+        import('./short-scenes.js?v=rooms05a'),
       ]);
       if (request !== shortRoomRequest || scene !== activeShort) return;
       shortRenderer = createClassroom({
@@ -206,7 +217,7 @@ async function enterShortRoom() {
         },
         onInteract: handleShortStation,
         onFailure() {
-          shortRoomUnavailable = true;
+          shortRoomRetry = true;
           if (shortRoomIsOpen) openShortList(true);
         },
       });
@@ -227,8 +238,9 @@ async function enterShortRoom() {
     shortRenderer.resume();
     byId('short-stage').focus({ preventScroll: true });
   } catch (error) {
+    if (request !== shortRoomRequest || scene !== activeShort) return;
     console.warn('Short case room unavailable', error);
-    shortRoomUnavailable = true;
+    shortRoomRetry = true;
     openShortList(true);
   } finally {
     if (request === shortRoomRequest) {
@@ -273,3 +285,13 @@ byId('short-dialog').addEventListener('close', () => {
   shortRenderer.pause(false);
   byId('short-stage').focus({ preventScroll: true });
 });
+
+window.addEventListener('DOMContentLoaded', () => {
+  const url = new URL(location.href);
+  const id = url.searchParams.get('retryRoom');
+  if (!Object.hasOwn(shortRoomFiles, id)) return;
+  url.searchParams.delete('retryRoom');
+  history.replaceState(history.state, '', url);
+  openShortCase(id);
+  if (shortState[id].view === 'flat') enterShortRoom();
+}, { once: true });

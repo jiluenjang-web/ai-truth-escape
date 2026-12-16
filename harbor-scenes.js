@@ -1,4 +1,4 @@
-import { nightRoom } from './night-rooms.js';
+import { nightRoom } from './night-rooms.js?v=rooms05a';
 import * as THREE from './vendor/three.module.min.js';
 
 export function createHarborScene(scene, id) {

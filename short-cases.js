@@ -86,7 +86,7 @@ function openShortCase(id) {
   renderShortCase();
   saveShortCases();
   byId(state.done ? 'short-outcome' : 'short-title').focus();
-  if (state.view !== 'flat') enterShortRoom();
+  if (!shortRoomRetry && state.view !== 'flat') enterShortRoom();
 }
 
 function leaveShortCase() {
@@ -162,11 +162,9 @@ function renderShortCase() {
   const frame = element('div', 'short-frame');
   const bar = element('div', 'short-top');
   bar.append(button(t("回案件首頁"), leaveShortCase, 'secondary'));
-  if (!shortRoomUnavailable) {
-    const enter = button(t("走進 3D 場景"), enterShortRoom, 'primary');
-    enter.id = 'short-enter-room';
-    bar.append(enter);
-  }
+  const enter = button(shortRoomRetry ? (inEnglish ? 'Retry 3D' : '重試 3D') : t("走進 3D 場景"), enterShortRoom, 'primary');
+  enter.id = 'short-enter-room';
+  bar.append(enter);
   const guidance = live('short-hint');
   guidance.hidden = true;
   const hintButton = button(t("提示"), () => {
