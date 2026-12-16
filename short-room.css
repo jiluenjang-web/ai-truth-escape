@@ -13,3 +13,37 @@
   .short-room .room-guide button { margin-top: .22rem; padding: .35rem .55rem; }
   .short-dialog-body { padding: .6rem; }
 }
+
+/* Let the objective follow the actual toolbar height in both languages. */
+@media (pointer: coarse) and (max-width: 1024px), (max-width: 600px) {
+  .room .room-top, .room .room-guide { position: relative; inset: auto; }
+  .room .room-top { padding: max(.5rem, env(safe-area-inset-top)) .65rem .4rem; gap: .35rem; }
+  .room .room-guide { width: fit-content; max-width: min(68vw, 19rem); margin-left: .65rem; padding: .35rem .55rem; }
+  .room-guide ul, .room-guide h3 { display: none; }
+  .room-guide p, #short-room-progress { font-size: .81rem; line-height: 1.35; }
+  .room .room-actions { flex-wrap: wrap; gap: .25rem; justify-content: flex-end; }
+  .room .room-actions :is(button,a), .room .room-help { min-height: 2.5rem; font-size: .84rem; padding: .3rem .48rem; }
+  .room .room-help { margin-top: .2rem; }
+  .room .room-name h2 { font-size: 1rem; line-height: 1.25; }
+  .room-name .case-tag { font-size: .73rem; letter-spacing: 0; }
+  .room-bottom:has(button:not([hidden])) p { display: none; }
+  .room-bottom button { max-width: 80vw; }
+  .room-dialog > header { flex-wrap: wrap; padding: .55rem; gap: .3rem; }
+  .room-dialog header button { min-height: 2.6rem; }
+}
+@media (max-width: 600px) {
+  .room .room-top { display: grid; grid-template-columns: repeat(4,auto); justify-content: space-between; }
+  .room .room-name { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
+  .room .room-actions { display: contents; }
+  .room .room-time { grid-row: 1; grid-column: 4; }
+  .room .room-name { grid-row: 1; grid-column: 1 / -1; }
+  #room .room-name { margin-right: 5.5rem; }
+  .room .room-actions button, .room .room-actions a { grid-row: 2; }
+  .room .room-time span { display: none; }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .room .room-guide { max-width: 34vw; }
+  .room .room-guide #room-progress { display: none; }
+  .room .room-guide button { margin: 0; }
+  .room .room-bottom { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+}

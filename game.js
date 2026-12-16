@@ -759,7 +759,7 @@ async function enterClassroom() {
     byId('difficulty-picker').disabled = true;
     byId('room-status').textContent = t("載入 3D 教室中…");
     try {
-      const { createClassroom } = await import(roomFailed ? './classroom.js?v=retry-' + Date.now() : './classroom.js?v=main3d2');
+      const { createClassroom } = await import(roomFailed ? './classroom.js?v=retry-' + Date.now() : './classroom.js?v=touch3');
       classroom = createClassroom({
         stage: byId('room-stage'),
         markers: byId('room-markers'),

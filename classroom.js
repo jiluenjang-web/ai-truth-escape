@@ -225,6 +225,7 @@ export function createClassroom({ stage, markers, joystick, onTarget, onInteract
   function resize() {
     const { clientWidth, clientHeight } = stage;
     if (!clientWidth || !clientHeight) return;
+    if (width !== clientWidth || height !== clientHeight) clearInput();
     width = clientWidth;
     height = clientHeight;
     renderer.setSize(width, height, false);
@@ -344,7 +345,10 @@ export function createClassroom({ stage, markers, joystick, onTarget, onInteract
     if (!pointer || paused) return;
     const dx = event.clientX - pointer.x;
     const dy = event.clientY - pointer.y;
-    if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 8) pointer.dragged = true;
+    if (!pointer.dragged) {
+      pointer.dragged = Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > 8;
+      if (!pointer.dragged && event.pointerType === 'touch') return;
+    }
     if (pointer.movement) {
       const range = Math.max(40, Math.hypot(dx, dy));
       touchVector.x = dx / range;
@@ -370,6 +374,20 @@ export function createClassroom({ stage, markers, joystick, onTarget, onInteract
     const bounds = stage.getBoundingClientRect();
     cursor.set(2 * (event.clientX - bounds.left) / bounds.width - 1,
       1 - 2 * (event.clientY - bounds.top) / bounds.height);
+    // The label can sit above the physical hit box, especially in portrait.
+    if (event.pointerType === 'touch') {
+      const label = targets.find(entry => {
+        const { marker } = entry;
+        if (marker.hidden || distanceTo(entry) >= interactionDistance) return false;
+        const rect = marker.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top - 5 && event.clientY <= rect.bottom + 5;
+      });
+      if (label) {
+        onInteract(label.id, cursor.clone());
+        return;
+      }
+    }
     raycaster.setFromCamera(cursor, camera);
     const hit = raycaster.intersectObjects(hitMeshes, false)[0];
     const target = hit && targets.find(({ id }) => id === hit.object.userData.station);

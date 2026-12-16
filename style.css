@@ -195,7 +195,7 @@ body.in-room > :is(.topbar,main,footer){display:none}
 .case-choice[data-solved=true]{border-left:3px solid var(--lime)}
 .case-answer-options{gap:.4rem}
 .case-answer-options button{min-height:2.75rem;width:100%}
-.case-answer-options button[aria-pressed=true]{background:var(--lime);color:#182308;border-color:var(--lime}
+.case-answer-options button[aria-pressed=true]{background:var(--lime);color:#182308;border-color:var(--lime)}
 .case-answer-options button:disabled{opacity:.55}
 .case-picker-label{font-size:.95rem;color:var(--ink)}
 .case-evidence-options button,.case-lock button{min-height:2.5rem}
