@@ -1,29 +1,13 @@
+import { roomProps } from './room-props.js';
 import * as T from './vendor/three.module.min.js';
-import { texture, furniture } from './patrol-fittings.js?v=hall1';
+import { furniture } from './patrol-fittings.js?v=hall1';
 
 export function civicHall(scene,solids){
   scene.userData.focusMarkers=true;
   const {bevel,shadow,oak}=furniture(scene);
   const green='#144c47',ink='#162e35',paper='#fff1cd',red='#d75939',gold='#f8ba54',mint='#94ccad';
   const tr=(a,b)=>inEnglish?b:a;
-  const cube=new T.BoxGeometry(),rod=new T.CylinderGeometry(.5,.5,1,24),ball=new T.SphereGeometry(.5,16,12);
-  const parts=new Map(),obj=new T.Object3D();
-  function add(x,y,z,w,h,d,color,shape=cube,rz=0,rx=0){
-    if(!parts.has(shape))parts.set(shape,[]);
-    obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.rotation.set(rx,0,rz);obj.updateMatrix();
-    parts.get(shape).push([obj.matrix.clone(),new T.Color(color)]);
-  }
-  function print(x,y,z,w,h,draw,angle=0){
-    const map=texture(960,Math.round(960*h/w),c=>{
-      const H=c.canvas.height;
-      const rect=(x,y,w,h,col,r=0)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
-      const text=(s,x,y,size,col,max=875)=>{c.fillStyle=col;c.font='bold '+size+'px system-ui,sans-serif';c.fillText(s,x,y,max);};
-      const dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();};
-      draw(rect,text,dot,H,c);
-    });
-    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
-    m.position.set(x,y,z);m.rotation.x=angle;scene.add(m);
-  }
+  const {add,print,rod,ball,finish}=roomProps(scene);
   const title=tr('夜間修理市集','Night Repair Market');
   function poster(r,t,o,H,c){
     r(0,0,960,H,green);r(26,26,908,H-52,paper,13);
@@ -167,9 +151,5 @@ export function civicHall(scene,solids){
       }
     }
   }
-  for(const [shape,items] of parts){
-    const batch=new T.InstancedMesh(shape,new T.MeshLambertMaterial(),items.length);
-    items.forEach(([m,col],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,col);});
-    scene.add(batch);
-  }
+  finish();
 }

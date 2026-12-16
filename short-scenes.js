@@ -1,4 +1,5 @@
-import { civicHall } from './civic-hall.js';
+import { studio } from './studio.js';
+import { civicHall } from './civic-hall.js?v=studio1';
 import { furnishStation } from './river-station.js?v=2';
 import * as THREE from './vendor/three.module.min.js';
 import { createHarborScene } from './harbor-scenes.js?v=short-rooms';
@@ -60,7 +61,7 @@ export function createShortScene(scene, id) {
     const title = shortStationTitle(id, key);
     stations.push({ id: key, title, x, z, y: signY + .15, hit: [width, height, depth, height / 2] });
     solids.push({ x, z, w: width, d: depth });
-    if (id !== "photo" && id !== "notice") label(title, x, signY, labelFace, Math.min(width, 2.7));
+    if (id === "page47") label(title, x, signY, labelFace, Math.min(width, 2.7));
   }
 
   function table([x, z], width = 2.15) {
@@ -79,15 +80,6 @@ export function createShortScene(scene, id) {
     box(x, y, z + .083, w, h, .016, color, scene, false);
   }
 
-  function reel(x, y, z) {
-    for (const [radius, offset, shade] of [[.23, 0, '#cbb0a3'], [.135, .024, '#493746'], [.046, .043, '#e8c6a5']]) {
-      const disk = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .035, 28), material(shade));
-      disk.rotation.x = Math.PI / 2;
-      disk.position.set(x, y, z + offset);
-      scene.add(disk);
-    }
-  }
-
   scene.background = new THREE.Color(dark);
   scene.fog = new THREE.Fog(dark, 16, 29);
   scene.add(new THREE.HemisphereLight(light, '#64626a', 2.13));
@@ -102,7 +94,7 @@ export function createShortScene(scene, id) {
     box(side * 5.52, .12, 0, .15, .24, 14.02, dark);
   }
   for (const z of [-4.7, -.7, 3.55]) box(0, 4.19, z, 3.5, .09, .24, light, scene, false);
-  label(shortCases[id].scene, 0, 3.62, id === "photo" ? -6.825 : -6.94, 5);
+  if (id !== 'interview') label(shortCases[id].scene, 0, 3.62, id === "photo" ? -6.825 : -6.94, 5);
 
   if (id === 'page47') {
     // City windows behind the copy desk.
@@ -133,25 +125,9 @@ export function createShortScene(scene, id) {
       prop(key, point, 2.15, 2, 1.15, 2.23, z - .1);
     }
   } else if (id === 'interview') {
-    for (const x of [-4.26, -3.18, -2.1, 2.1, 3.18, 4.26]) {
-      box(x, 2.58, -6.91, .94, 1.91, .21, dark);
-      for (let i = 0; i < 7; i++) box(x, 1.81 + i * .23, -6.79, .83, .056, .047, '#534259');
-    }
-    display(0, 2.74, -6.88, 2.5, .85, '#4a404f');
-    for (const x of [-.85, -.43, 0, .43, .85]) box(x, 2.74, -6.78, .03, .83, .025, '#30242d');
-    for (const [point, file] of [[left, 'clip-b'], [right, 'clip-a'], [rearRight, 'clip-c']]) {
-      const [x, z] = point;
-      table(point);
-      display(x, 1.28, z - .31, 1.48, .44, '#574850');
-      reel(x - .35, 1.51, z - .19);
-      reel(x + .35, 1.51, z - .19);
-      for (const a of [-.35, 0, .35]) box(x + a, 1.082, z + .25, .16, .045, .14, accent);
-      prop(file, point, 2.15, 1.8);
-    }
-    for (const x of [-2, 2]) {
-      box(x, 1.35, -5.48, .58, 1.25, .58, dark);
-      box(x, 1.53, -5.16, .32, .32, .05, '#80616a');
-    }
+    const decks=[[left,'B'],[right,'A'],[rearRight,'C']];
+    studio(scene,solids,decks);
+    for(const [point,letter] of decks) prop('clip-'+letter.toLowerCase(),point,2.15,2.04,1.15,2.17);
   } else if (id === 'notice') {
     civicHall(scene,solids);
     prop('forward',left,1.94,2.25,.86,2.41);
@@ -172,19 +148,12 @@ export function createShortScene(scene, id) {
   }
 
   const [consoleX, consoleZ] = console;
-  if (id !== 'photo' && id !== 'notice') {
+  if (id === 'page47') {
     table(console, 3.2);
-    display(consoleX, 1.51, consoleZ - .35, 2.36, .89, id === 'interview' ? '#5e435d' : '#3c6262');
-    if (id === 'interview') {
-      for (let i = 0; i < 19; i++) {
-        const h = .09 + Math.abs(Math.cos(i * 1.23)) * .58;
-        box(-1.05 + i * .116, 1.52, consoleZ - .246, .055, h, .015, accent, scene, false);
-      }
-    } else {
-      for (let row = 0; row < 3; row++) {
-        box(-.68, 1.28 + row * .23, consoleZ - .246, .17, .14, .016, accent, scene, false);
-        box(.24, 1.28 + row * .23, consoleZ - .246, 1.36, .065, .016, '#9cb5aa', scene, false);
-      }
+    display(consoleX, 1.51, consoleZ - .35, 2.36, .89, '#3c6262');
+    for (let row = 0; row < 3; row++) {
+      box(-.68, 1.28 + row * .23, consoleZ - .246, .17, .14, .016, accent, scene, false);
+      box(.24, 1.28 + row * .23, consoleZ - .246, 1.36, .065, .016, '#9cb5aa', scene, false);
     }
     for (let i = 0; i < 11; i++) box(-1.11 + i * .22, 1.012, consoleZ + .28, .15, .036, .115, i % 3 ? '#a69a89' : accent);
   }
@@ -203,5 +172,5 @@ export function createShortScene(scene, id) {
   stations.push({ id: 'door', title: shortStationTitle(id, 'door'), x: -3.65, z: 6.74, y: 2.59,
     hit: [1.99, 3.12, .33, 1.56] });
 
-  return { door, solids, stations, spawn: { x: 0, z: ["photo","notice"].includes(id) ? 6.15 : 4.55 } };
+  return { door, solids, stations, spawn: { x: 0, z: id !== "page47" ? 6.15 : 4.55 } };
 }
