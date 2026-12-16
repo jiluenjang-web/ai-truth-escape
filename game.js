@@ -710,7 +710,7 @@ async function resumeSavedRun() {
   restoreRun(saved);
   runActive = true;
   updateProgress(false);
-  if (saved.view === '3d' && !roomFailed) await enterClassroom();
+  if (saved.view === '3d') await enterClassroom();
   else openFlat();
   const cleared = chapter ? clearedChapters.has(chapter) : finished;
   if (!cleared) return;
@@ -736,15 +736,20 @@ function openFlat() {
 
 function roomFallback() {
   roomFailed = true;
-  byId('enter-room').disabled = true;
-  byId('return-room').hidden = true;
+  byId('return-room').textContent = inEnglish ? 'Retry 3D' : '重試 3D';
   byId('room-status').textContent = t("3D 教室暫時無法載入。");
   byId('flat-status').textContent = t("3D 教室暫時打不開，可以在這裡繼續玩。");
   openFlat();
 }
 
 async function enterClassroom() {
-  if (roomLoading || roomFailed) return;
+  if (roomLoading) return;
+  if (classroom?.contextLost()) {
+    byId('flat-status').textContent = byId('room-status').textContent = inEnglish
+      ? 'Graphics are recovering. Try again shortly.' : '正在恢復畫面，請稍後再試。';
+    if (!runActive) openFlat();
+    return;
+  }
   if (!classroom) {
     roomLoading = true;
     const enter = byId('enter-room');
@@ -754,7 +759,7 @@ async function enterClassroom() {
     byId('difficulty-picker').disabled = true;
     byId('room-status').textContent = t("載入 3D 教室中…");
     try {
-      const { createClassroom } = await import('./classroom.js?v=language');
+      const { createClassroom } = await import(roomFailed ? './classroom.js?v=retry-' + Date.now() : './classroom.js?v=main3d2');
       classroom = createClassroom({
         stage: byId('room-stage'),
         markers: byId('room-markers'),
@@ -767,7 +772,9 @@ async function enterClassroom() {
             ['lectern', 'board', 'locker'].includes(id) ? t("拿起{0}的資料", title) : id ? t("查看{0}", title) : t("查看");
         },
         onInteract: openStation,
-        onFailure: roomFallback,
+        onFailure() {
+          if (roomActive) roomFallback();
+        },
       });
       if (chapter) classroom.setChapter(chapter);
       if (chapter ? clearedChapters.has(chapter) : finished) classroom.openDoor();
@@ -779,10 +786,13 @@ async function enterClassroom() {
       roomLoading = false;
       flat.disabled = back.disabled = false;
       byId('difficulty-picker').disabled = false;
-      enter.disabled = roomFailed;
+      enter.disabled = false;
     }
     byId('room-status').textContent = '';
   }
+  roomFailed = false;
+  byId('room-status').textContent = byId('flat-status').textContent = '';
+  byId('return-room').textContent = t("切換到 3D 場景");
   roomActive = true;
   byId('room').hidden = false;
   document.body.classList.add('in-room');

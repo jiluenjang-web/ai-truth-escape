@@ -426,6 +426,7 @@ export function createClassroom({ stage, markers, joystick, onTarget, onInteract
   setChapter(initialScene);
   return {
     setChapter,
+    contextLost: () => renderer.getContext().isContextLost(),
     resume() {
       if (enabled) return;
       enabled = true;
