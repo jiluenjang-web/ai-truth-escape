@@ -1,5 +1,4 @@
 import { nightRoom } from './night-rooms.js';
-import { loadKenneyDisplay } from './kenney-glb.js';
 import * as THREE from './vendor/three.module.min.js';
 
 export function createHarborScene(scene, id) {
@@ -74,23 +73,6 @@ export function createHarborScene(scene, id) {
   for (const x of [-windowWidth / 6, windowWidth / 6]) box(x, 2.5, -6.79, .065, 1.48, .07, frame);
 
   nightRoom(scene,solids,id);
-  if (!radio) {
-    // A lit scale model sits on the panoramic-window shelf as a focal detail
-    // for the ferry archive room. The original licensed GLB stays in assets/source.
-    box(0, 1.725, -6.55, 2.54, .075, .34, '#253b34');
-    box(0, 1.773, -6.55, 2.39, .022, .28, '#c5a978');
-    loadKenneyDisplay(scene, 'ship-ocean-liner-small.glb', [0, 1.79, -6.55], .12)
-      .then((model) => {
-        model.rotation.y = Math.PI / 2;
-        model.traverse((part) => {
-          if (!part.isMesh) return;
-          part.material = part.material.clone();
-          part.material.emissive = new THREE.Color('#23332c');
-          part.material.emissiveIntensity = .22;
-        });
-      })
-      .catch((error) => console.warn('Ferry display model unavailable', error));
-  }
   if(radio){
     station('sign-out',-3.55,1.3,2.27,[2.2,2.06,1.18,1.03],[2.18,1.12]);
     station('dispatch-log',3.55,1.55,2.34,[1.95,2.24,1.27,1.12],[1.95,1.23]);
