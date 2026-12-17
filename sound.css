@@ -1,0 +1,14 @@
+.sound-open { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; vertical-align:middle; pointer-events:auto }
+.room .room-guide .sound-open { margin-left:.24rem; padding:0; vertical-align:middle }
+.sound-panel { margin:auto; width:min(22rem,92vw); max-height:90dvh; border:1px solid #758666; border-radius:.75rem; background:#111914; color:var(--ink); padding:1.35rem }
+.sound-panel::backdrop { background:#060a09a6 }
+.sound-panel label { display:block; margin-top:1rem }
+.sound-panel output { float:right; color:var(--lime); font-variant-numeric:tabular-nums }
+.sound-panel input { width:100%; height:2.5rem; accent-color:var(--lime); display:block }
+.sound-panel div { margin-top:1rem; display:flex; justify-content:space-between; gap:.5rem }
+@media(max-width:520px){
+  .topbar { flex-wrap:wrap; gap:.3rem }
+  .topbar .page-actions { margin-left:auto; gap:.4rem }
+  .topbar .brand { font-size:1rem; gap:.3rem }
+  .topbar .language-switch { font-size:.8rem }
+}

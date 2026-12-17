@@ -145,6 +145,7 @@ function revealShortStation(station) {
 function handleShortStation(station, aim) {
   if (!station || !shortRoomIsOpen || shortActionPending || byId('short-dialog').open) return;
   const clue = Object.hasOwn(shortRoomFiles[shortSceneId], station);
+  sound.fx(clue ? (shortSceneId === 'interview' ? 'tap' : 'paper') : 'keys');
   shortActionPending = shortRenderer.animateInteraction(station, clue ? 'take' : 'tap', {
     title: shortStationTitle(shortSceneId, station),
     folder: clue,

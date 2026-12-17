@@ -83,6 +83,7 @@ function startClock() {
   updateProgress();
   const tick = () => {
     const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    sound.clock(seconds);
     const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     setClock(seconds ? chapter === newsroomChapter ? t("直播倒數") : t("調查計時")
       : chapter === newsroomChapter ? t("直播延後，請完成查證") : t("時間到，還能繼續玩"), time);
@@ -449,6 +450,7 @@ function openStation(id, aim) {
   if (!id || !roomActive || interactionPending || byId('room-dialog').open || revealTimer !== null) return;
   const first = locations[id]?.files[0];
   const paper = first && id !== 'projector' || ['tapes', 'station-log', 'archive-index'].includes(id);
+  sound.fx(['locker','archive-index'].includes(id) ? id : paper ? 'paper' : 'keys');
   interactionPending = classroom.animateInteraction(id, paper ? 'take' : 'tap', {
     title: chapter ? chapters[chapter].stations[id] ?? '' : first ? caseFiles[first].title : '',
     folder: id === 'locker' || id === 'archive-index',
@@ -482,6 +484,7 @@ function buildEnding() {
 
 function finishCase() {
   finished = true;
+  sound.clear();
   clearInterval(clockInterval);
   setClock(t("已結案"));
   updateProgress();
@@ -648,6 +651,7 @@ function restart() {
 }
 
 function returnToLobby() {
+  sound.select('lobby');
   saveRun();
   roomActive = false;
   closeDialog();
@@ -692,6 +696,7 @@ function showSaveMenu() {
 }
 
 function beginRunView() {
+  sound.campaign(chapter, chapter ? clearedChapters.has(chapter) : finished);
   const newRun = !runActive;
   runActive = true;
   byId('lobby').hidden = true;

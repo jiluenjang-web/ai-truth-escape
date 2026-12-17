@@ -233,6 +233,7 @@ function buildDispatch() {
 
 function completeChapter(title, wrap) {
   clearedChapters.add(chapter);
+  sound.clear();
   classroom?.openDoor();
   clearInterval(clockInterval);
   setClock(chapter === newsroomChapter ? t("全關通過") : t("本關通過"));
@@ -266,6 +267,7 @@ function nextChapter() {
   deadline = null;
   resumedMs = null;
   chapter++;
+  sound.campaign(chapter);
   classroom?.setChapter(chapter);
   setClock(chapter === newsroomChapter ? t("直播倒數") : t("調查計時"), chapter === newsroomChapter ? '05:00' : '15:00');
   startClock();

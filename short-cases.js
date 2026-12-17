@@ -80,6 +80,7 @@ function openShortCase(id) {
   activeShort = id;
   shortState = { ...shortState, ...readShortCases() };
   const state = shortState[id] ??= {};
+  sound.select(id,state.done);
   byId('lobby').hidden = true;
   byId('short-game').hidden = false;
   document.body.classList.add('playing-short');
@@ -90,6 +91,7 @@ function openShortCase(id) {
 }
 
 function leaveShortCase() {
+  sound.select('lobby');
   const previous = activeShort;
   stopShortRoom();
   stopShortAudio();
@@ -103,7 +105,7 @@ function leaveShortCase() {
 
 function stopShortAudio(except) {
   for (const audio of document.querySelectorAll('#short-game audio, #short-dialog audio')) {
-    if (audio !== except) audio.pause();
+    if (audio !== except) { audio.pause(); sound.stopVoice(audio); }
   }
 }
 
@@ -142,6 +144,7 @@ function shortHint(id, state) {
 
 function shortDone(state) {
   state.done = true;
+  sound.clear();
   if (shortRoomIsOpen) {
     saveShortCases();
     showShortSolved();
@@ -355,6 +358,7 @@ function shortOutcome(id, inRoom = false) {
   if (Object.hasOwn(harborCases, id)) panel.append(harborDebrief(id, shortState));
   panel.append(button(t("重玩這則短篇"), () => {
     shortState[id] = { view: shortState[id].view };
+    sound.select(id);
     if (shortRoomIsOpen) {
       resetShortRoom();
       saveShortCases();
