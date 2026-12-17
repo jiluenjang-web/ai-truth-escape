@@ -47,3 +47,21 @@
   .room .room-guide button { margin: 0; }
   .room .room-bottom { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
 }
+
+/* Keep the left-hand evidence visible while exploring. */
+#room .room-guide { max-width: min(22rem, 78vw); }
+#room .room-guide h3 { display:none }
+#room #guide-toggle { font-size:.875rem; padding:.36rem .58rem; min-height:2.5rem }
+#room .room-guide:has(#guide-toggle[aria-expanded=false]) :is(#room-guide,#room-next,#room-progress) { display:none }
+#room .room-guide:has(#guide-toggle[aria-expanded=false]) {
+  padding: .24rem; background:#101911c2; display:flex; align-items:center; flex-wrap:wrap; gap:.28rem;
+}
+#room .room-guide:has(#guide-toggle[aria-expanded=false]) button { margin:0 }
+#room #guide-toggle[aria-expanded=true] ~ #room-guide:not([hidden]) { display:block }
+#room #guide-toggle[aria-expanded=true] ~ #room-progress:not([hidden]) { display:block }
+#room #guide-toggle[aria-expanded=true] { margin:0 0 .25rem }
+#room .room-marker { transform:translate(-50%,calc(-100% - .95rem)); }
+@media(max-height:500px) {
+  #room .room-guide:has(#guide-toggle[aria-expanded=true]) { max-height:60dvh; overflow:auto; pointer-events:auto; }
+  #room .room-guide { max-width: min(19rem, 45vw); }
+}

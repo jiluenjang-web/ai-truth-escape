@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=touch3">
   <link rel="stylesheet" href="lobby.css?v=pick1">
   <link rel="stylesheet" href="harbor.css?v=short-rooms">
-  <link rel="stylesheet" href="short-room.css?v=touch3">
+  <link rel="stylesheet" href="short-room.css?v=story4">
   <script src="english.js?v=p17" defer></script>
   <script src="locale.js?v=pick1" defer></script>
   <link rel="stylesheet" href="sound.css?v=score1">
@@ -20,8 +20,8 @@
   <script src="campaign.js?v=pick1" defer></script>
   <script src="newsroom.js?v=p17" defer></script>
   <script src="progress-hints.js?v=language" defer></script>
-  <script src="save-game.js?v=pick1" defer></script>
-  <script src="game.js?v=pick1" defer></script>
+  <script src="save-game.js?v=story4" defer></script>
+  <script src="game.js?v=story4" defer></script>
   <script src="harbor-cases.js?v=rooms" defer></script>
   <script src="page47.js?v=proof" defer></script>
   <script src="short-cases.js?v=score1" defer></script>
@@ -125,6 +125,7 @@
     </header>
     <aside class="room-guide" aria-label="調查目標">
       <h3>調查進度</h3>
+      <button type="button" id="guide-toggle" class="secondary room-help" aria-expanded="false" aria-controls="room-guide room-next room-progress">進度</button>
       <ul id="room-guide"></ul>
       <p id="room-next" class="room-next"></p>
       <p id="room-progress" aria-live="polite">已證明 0 / 4 項推理</p>

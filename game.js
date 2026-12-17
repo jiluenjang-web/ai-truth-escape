@@ -850,7 +850,7 @@ async function enterClassroom() {
     byId('difficulty-picker').disabled = true;
     byId('room-status').textContent = t("載入 3D 教室中…");
     try {
-      const { createClassroom } = await import(roomFailed ? './classroom.js?v=retry-' + Date.now() : './classroom.js?v=touch3');
+      const { createClassroom } = await import(roomFailed ? './classroom.js?v=retry-' + Date.now() : './classroom.js?v=story4');
       classroom = createClassroom({
         stage: byId('room-stage'),
         markers: byId('room-markers'),
@@ -934,3 +934,11 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => saveRun());
 updateProgress();
 showSaveMenu();
+
+const guideToggle = byId('guide-toggle');
+function setGuideExpanded(expanded) {
+  guideToggle.setAttribute('aria-expanded', String(expanded));
+  guideToggle.textContent = expanded ? trailText('收起', 'Hide') : trailText('進度', 'Progress');
+}
+setGuideExpanded(false);
+guideToggle.addEventListener('click', () => setGuideExpanded(guideToggle.getAttribute('aria-expanded') !== 'true'));

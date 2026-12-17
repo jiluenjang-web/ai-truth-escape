@@ -1,6 +1,7 @@
+import { furnishStory } from './story-rooms.js';
 import * as THREE from './vendor/three.module.min.js';
 import { createHands } from './hands.js?v=language';
-import { createChapterScene } from './chapter-scenes.js?v=language';
+import { createChapterScene } from './chapter-scenes.js?v=story4';
 
 const stations = [
   { id: 'lectern', title: t("講台"), x: -3.65, z: -4.55, y: 1.65, hit: [1.35, 1.5, .95, .85] },
@@ -11,8 +12,6 @@ const stations = [
   { id: 'door', title: t("教室門口"), x: -3.7, z: 6.75, y: 2.45, hit: [1.99, 3.12, .32, 1.56] },
 ];
 const spawn = { x: 0, z: 5.15 };
-const deskRows = [-2.2, 0, 2.2];
-const deskColumns = [-2.1, 2.1];
 const TWO_PI = Math.PI * 2;
 
 function classroomModel(scene) {
@@ -42,12 +41,6 @@ function classroomModel(scene) {
   scene.add(sun);
 
   box(0, -.115, 0, 11.4, .23, 14.4, '#6e7a6a');
-  for (let x = -5; x <= 5; x++) {
-    box(x, .002, 0, .016, .005, 14, '#647263');
-  }
-  for (let z = -6; z <= 6; z++) {
-    box(0, .003, z, 11.2, .005, .016, '#647263');
-  }
   box(0, 4.28, 0, 11.3, .14, 14.3, '#46584f');
   const plaster = '#6c8174';
   box(0, 2.1, -7.1, 11.4, 4.2, .18, plaster);
@@ -60,30 +53,12 @@ function classroomModel(scene) {
   box(0, .14, -6.98, 11.15, .28, .14, '#354941');
   for (const x of [-5.51, 5.51]) box(x, .14, 0, .13, .28, 14, '#354941');
 
-  for (const z of [-4.7, -.95, 2.8]) {
-    box(-5.49, 2.68, z, .13, 2.15, 2.78, '#344e49');
-    const pane = box(-5.4, 2.68, z, .08, 1.94, 2.57, '#c1c681');
-    pane.material = new THREE.MeshBasicMaterial({ color: '#948e69' });
-    box(-5.33, 2.68, z, .08, 1.95, .055, '#4e6254');
-    box(-5.32, 2.63, z, .08, .055, 2.6, '#4e6254');
-    box(-5.31, 1.6, z, .27, .1, 2.9, '#8c9678');
-  }
-  for (const z of [-4.8, 0, 4.8]) {
-    box(0, 4.16, z, 2.8, .13, .4, '#334a40');
-    const bulb = box(0, 4.08, z, 2.55, .04, .23, '#e8e6c9');
-    bulb.material = new THREE.MeshBasicMaterial({ color: '#cdd4af' });
-  }
-
   box(.75, 2.4, -6.92, 7.8, 2.35, .12, '#66523b');
   box(.75, 2.4, -6.83, 7.65, 2.2, .07, '#28473c');
   box(.75, 1.28, -6.71, 7.78, .07, .19, '#928262');
   box(0, 2.57, -6.65, 3.35, 1.93, .055, '#b8c6ab');
   box(0, 3.55, -6.64, 3.55, .09, .13, '#293c35');
   box(0, 1.57, -6.64, 3.44, .07, .1, '#293c35');
-  box(0, 2.65, -6.61, 2.75, 1.18, .025, '#355766');
-  box(-.48, 2.86, -6.585, 1.42, .06, .016, '#a5c8bc');
-  box(-.48, 2.6, -6.585, 1.42, .06, .016, '#65a39c');
-  box(-.67, 2.32, -6.585, 1.04, .06, .016, '#78aab0');
   const chalkCanvas = document.createElement('canvas');
   chalkCanvas.width = 720;
   chalkCanvas.height = 390;
@@ -104,44 +79,8 @@ function classroomModel(scene) {
   box(2.75, 1.335, -6.68, .16, .043, .037, '#e6e2c7');
   box(3.17, 1.352, -6.66, .25, .075, .105, '#455c4b');
 
-  box(-3.65, .57, -4.55, 1.02, 1.14, .65, '#846245');
-  box(-3.65, 1.16, -4.55, 1.32, .13, .87, '#af8b5f');
-  box(-3.62, 1.235, -4.53, .43, .021, .32, '#c4c495');
-  box(-4.03, 1.24, -4.62, .22, .025, .17, '#566b63');
-  obstacle(-3.65, -4.55, 1.32, .87);
-
-  for (const x of deskColumns) {
-    for (const [row, z] of deskRows.entries()) {
-      box(x, .82, z, 1.48, .09, .77, '#8b6d4f');
-      box(x, .71, z - .13, 1.33, .14, .38, '#604d3b');
-      for (const dx of [-.63, .63]) {
-        for (const dz of [-.29, .29]) box(x + dx, .39, z + dz, .055, .78, .055, '#395048');
-      }
-      box(x, .47, z + .67, .55, .075, .47, '#a2845f');
-      box(x, .81, z + .9, .55, .32, .07, '#a2845f');
-      for (const dx of [-.22, .22]) {
-        for (const dz of [.46, .85]) box(x + dx, .215, z + dz, .045, .43, .045, '#395048');
-        box(x + dx, .57, z + .88, .045, .52, .045, '#395048');
-      }
-      const colors = ['#9ba68a', '#b79b72', '#718e81'];
-      box(x + .29, .88, z - .12, .34, .03, .24, colors[row]);
-      obstacle(x, z + .245, 1.48, 1.27);
-    }
-  }
-
   box(5.47, 2.5, -1.95, .14, 1.65, 3.35, '#533f2c');
   box(5.375, 2.5, -1.95, .06, 1.49, 3.16, '#aa8456');
-  for (const [z, y, w, h, color] of [
-    [-3, 2.7, .48, .68, '#c8c597'], [-2.3, 2.73, .62, .55, '#b3b678'],
-    [-1.49, 2.66, .62, .68, '#c8b99a'], [-.86, 2.59, .38, .54, '#d0a37e'],
-    [-2.55, 2.02, .91, .28, '#8faba1'], [-1.23, 2.06, .69, .25, '#ced3a1'],
-  ]) {
-    box(5.32, y, z, .025, h, w, color);
-    for (let line = 0; line < 3; line++) {
-      box(5.3, y + h * (.24 - .22 * line), z, .013, .014, w * (.7 - line * .08), '#6a7561');
-    }
-  }
-
   box(3.85, 1.13, 6.63, 2.8, 2.26, .62, '#49635e');
   for (const x of [2.94, 3.85, 4.76]) {
     box(x, 1.14, 6.3, .85, 2.14, .1, '#638278');
@@ -164,6 +103,7 @@ function classroomModel(scene) {
   box(.95, 2.21, -.075, .6, .65, .045, '#334b45', door);
   box(.95, 2.21, -.106, .47, .52, .035, '#99a996', door);
   box(1.54, 1.18, -.1, .17, .07, .09, '#d4b56f', door);
+  furnishStory(scene, solids, 0);
   return { solids, door };
 }
 
