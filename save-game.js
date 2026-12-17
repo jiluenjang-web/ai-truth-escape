@@ -1,13 +1,19 @@
-const saveKey = 'ai-truth-escape:campaign';
+const campaignKey = 'ai-truth-escape:campaign';
+let pickedChapter = null;
+const chapterKey = (index, level) => campaignKey + ':pick:' + index + ':' + level;
+function currentSaveKey() {
+  return pickedChapter === null ? campaignKey : chapterKey(pickedChapter, difficulty);
+}
 const saveVersion = 1;
 const roundMs = 15 * 60 * 1000;
 let savedRaw = null;
 
-function readSavedGame() {
+function readSavedGame(key = currentSaveKey()) {
   try {
-    savedRaw = localStorage.getItem(saveKey);
-    if (!savedRaw) return null;
-    const data = JSON.parse(savedRaw);
+    const raw = localStorage.getItem(key);
+    if (key === currentSaveKey()) savedRaw = raw;
+    if (!raw) return null;
+    const data = JSON.parse(raw);
     if (!data || data.version !== saveVersion || !Number.isInteger(data.chapter) ||
       data.chapter < 0 || data.chapter >= chapters.length || !['normal', 'hard'].includes(data.difficulty) ||
       !['3d', 'flat'].includes(data.view)) return null;
@@ -19,6 +25,7 @@ function readSavedGame() {
 
 function saveRun(replace = false) {
   if (!runActive) return;
+  const saveKey = currentSaveKey();
   try {
     if (!replace && localStorage.getItem(saveKey) !== savedRaw) {
       showSaveStatus(t("另一個分頁已更新存檔。這個分頁的進度暫時無法儲存。"));

@@ -7,21 +7,21 @@
   <title>你被 AI 騙了嗎？｜假訊息密室逃脫</title>
   <link rel="preload" href="noto-serif-tc.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=touch3">
-  <link rel="stylesheet" href="lobby.css?v=proof">
+  <link rel="stylesheet" href="lobby.css?v=pick1">
   <link rel="stylesheet" href="harbor.css?v=short-rooms">
   <link rel="stylesheet" href="short-room.css?v=touch3">
   <script src="english.js?v=p17" defer></script>
-  <script src="locale.js" defer></script>
+  <script src="locale.js?v=pick1" defer></script>
   <link rel="stylesheet" href="sound.css?v=score1">
   <script src="sound.js?v=score1" defer></script>
   <script src="case-data.js?v=language" defer></script>
   <script src="projection-art.js?v=language" defer></script>
   <script src="photo-trail.js?v=p17" defer></script>
-  <script src="campaign.js?v=score1" defer></script>
+  <script src="campaign.js?v=pick1" defer></script>
   <script src="newsroom.js?v=p17" defer></script>
   <script src="progress-hints.js?v=language" defer></script>
-  <script src="save-game.js?v=language" defer></script>
-  <script src="game.js?v=score1" defer></script>
+  <script src="save-game.js?v=pick1" defer></script>
+  <script src="game.js?v=pick1" defer></script>
   <script src="harbor-cases.js?v=rooms" defer></script>
   <script src="page47.js?v=proof" defer></script>
   <script src="short-cases.js?v=score1" defer></script>
@@ -63,6 +63,17 @@
         </fieldset>
         <div class="entry-actions"><button class="primary" id="enter-room" type="button">開始 3D 逃脫</button><button class="secondary" id="start" type="button">用清單玩</button></div>
       </div>
+      <section id="chapter-picker" class="lobby-cases" aria-labelledby="chapter-heading">
+        <div class="lobby-section-title">
+          <h2 id="chapter-heading">主線選關</h2>
+          <p id="chapter-note">點選直接進入 3D，各關獨立存檔，不影響主線進度。</p>
+          <select id="pick-level" aria-label="選關難度">
+            <option value="normal">普通</option>
+            <option value="hard">困難</option>
+          </select>
+        </div>
+        <div id="chapter-cards" class="short-case-cards"></div>
+      </section>
       <section id="short-cases" class="lobby-cases" aria-labelledby="short-cases-title">
         <div class="lobby-section-title"><h2 id="short-cases-title">短篇案件</h2><p>每則都能獨立遊玩</p></div>
         <div id="short-case-cards" class="short-case-cards"></div>

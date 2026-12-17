@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       if (runActive) saveRun();
-      const resume = activeShort ? { short: activeShort } : runActive ? { campaign: true } : null;
+      const resume = activeShort ? { short: activeShort } : runActive ? { campaign: true, pickedChapter, difficulty } : null;
       if (resume) {
         target.hash = '';
         try { sessionStorage.setItem(languageResumeKey, JSON.stringify({ ...resume, locale: nextLocale })); } catch {}
@@ -60,6 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.removeItem(languageResumeKey);
   } catch {}
   if (resume?.locale !== locale) return;
-  if (resume.campaign) resumeSavedRun();
+  if (Number.isInteger(resume.pickedChapter) && chapters[resume.pickedChapter]) {
+    openPickedChapter(resume.pickedChapter, resume.difficulty, null, true);
+  } else if (resume.campaign) resumeSavedRun();
   else if (Object.hasOwn(shortCases, resume.short)) openShortCase(resume.short);
 });

@@ -105,7 +105,7 @@ function updateProgress(persist = true) {
     return;
   }
   byId('room-scene-title').textContent = t("校園調查室");
-  byId('flat-scene-title').textContent = t("校園教室・清單版");
+  byId('flat-scene-title').textContent = t("{0}・清單版", chapters[0].name);
   byId('flat-intro').textContent = t("到各處找資料，再用推理板把證據串起來。");
   const total = Object.keys(caseFiles).length;
   const count = solvedCount();
@@ -475,7 +475,8 @@ function buildEnding() {
     events.append(row);
   }
   const actions = element('div', 'entry-actions');
-  actions.append(button(t("前往深夜電台"), nextChapter, 'primary'), button(t("回首頁換難度"), chooseDifficulty, 'secondary'));
+  actions.append(button(t("前往深夜電台"), nextChapter, 'primary'),
+    pickedChapter === null ? button(t("回首頁換難度"), chooseDifficulty, 'secondary') : pickHomeButton());
   wrap.append(element('p', 'case-tag', t("{0}・第一關完成", modeLabel())),
     element('p', null, t("原本只是兩間教室自願試用投影設備。轉傳者拿裁掉欄名的展示圖和志工問卷，拼成「全校要用 AI 打分」的說法。正式通知晚一步出現，原貼文更正後，舊圖仍留在其他群組。")),
     events, chatPhoto(), element('p', 'reply', trailText('裁圖的來源查到了，但誰拍了第二張照片？帶著附件編號去電台查收件簿。','The crop is explained. Who took the second photo? Check the attachment ID against the radio intake log.')), actions);
@@ -653,6 +654,12 @@ function restart() {
 function returnToLobby() {
   sound.select('lobby');
   saveRun();
+  const previousPick = pickedChapter;
+  pickedChapter = null;
+  if (previousPick !== null) {
+    difficulty = storyDifficulty;
+    for (const input of document.querySelectorAll('input[name="difficulty"]')) input.checked = input.value === difficulty;
+  }
   roomActive = false;
   closeDialog();
   classroom?.stop();
@@ -663,7 +670,11 @@ function returnToLobby() {
   byId('lobby').hidden = false;
   resetCase();
   showSaveMenu();
-  byId('case-title').focus();
+  if (previousPick === null) byId('case-title').focus();
+  else {
+    byId('pick-chapter-' + previousPick).focus({preventScroll:true});
+    byId('chapter-picker').scrollIntoView({block:'start'});
+  }
 }
 
 function chooseDifficulty() {
@@ -679,7 +690,82 @@ function showNewGame() {
   if (open) document.querySelector('input[name="difficulty"]:checked').focus();
 }
 
+let storyDifficulty = difficulty;
+const pickLevel = byId('pick-level');
+const pickActions = [
+  trailText('查出兩個 92% 的來源', 'Trace the two 92% figures'),
+  trailText('找出澄清錄音，重排暗號', 'Find the recording and reorder the code'),
+  trailText('沿著暗號找回原始檔案', 'Follow the code to the original files'),
+  trailText('核對照片來源，直播更正', 'Verify the photo and broadcast a correction'),
+];
+byId('chapter-heading').textContent = trailText('主線選關', 'Choose a chapter');
+byId('chapter-note').textContent = trailText('點選直接進入 3D，各關獨立存檔，不影響主線進度。', 'Jump into 3D. Each chapter saves separately from the story.');
+pickLevel.setAttribute('aria-label', trailText('選關難度', 'Chapter difficulty'));
+pickLevel.options[0].textContent = t('普通');
+pickLevel.options[1].textContent = t('困難');
+
+function pickedSave(index, level) {
+  const data = readSavedGame(chapterKey(index, level));
+  return data?.chapter === index && data.difficulty === level ? data : null;
+}
+
+function pickComplete(index, data) {
+  return index === 0 ? data?.finished : Array.isArray(data?.cleared) && data.cleared.includes(index);
+}
+
+function drawChapterCards() {
+  byId('chapter-cards').replaceChildren(...chapters.map(({name}, index) => {
+    const saved = pickedSave(index, pickLevel.value);
+    const card = button('', () => openPickedChapter(index, pickLevel.value), 'lobby-case');
+    card.id = 'pick-chapter-' + index;
+    const number = element('span', 'case-symbol', String(index + 1).padStart(2, '0'));
+    number.setAttribute('aria-hidden', 'true');
+    const copy = element('span', 'case-card-copy');
+    const status = pickComplete(index, saved) ? trailText(' · 已通關，重玩',' · Replay')
+      : saved ? trailText(' · 可續玩',' · Resume') : '';
+    copy.append(element('span', 'case-card-place', trailText('第 ' + (index+1) + ' 關', 'Chapter ' + (index+1)) + ' · 3D' + status),
+      element('strong', null, name), element('span', 'case-card-type', pickActions[index]));
+    card.append(number, copy);
+    return card;
+  }));
+}
+pickLevel.addEventListener('change', drawChapterCards);
+
+async function openPickedChapter(index, level, use3D = true, switchingLanguage = false) {
+  if (roomLoading) return;
+  if (runActive) saveRun();
+  if (pickedChapter === null) storyDifficulty = difficulty;
+  closeDialog();
+  classroom?.stop();
+  roomActive = false;
+  resetCase();
+  pickedChapter = index;
+  pickLevel.value = difficulty = level === 'hard' ? 'hard' : 'normal';
+  const saved = pickedSave(index, difficulty);
+  const resume = saved && (switchingLanguage || !pickComplete(index, saved));
+  // Supply the earlier chapters' notebook entries without solving this room.
+  const prior = {
+    chapter: index, difficulty,
+    finished: index > 0,
+    cleared: index === 3 ? [1, 2] : index === 2 ? [1] : [],
+    chapterFound: index === 3 ? ['tape','station-log','archive-index','legend']
+      : index === 2 ? ['tape','station-log'] : [],
+  };
+  restoreRun(resume ? saved : prior);
+  runActive = true;
+  updateProgress(false);
+  byId('new-run').hidden = true;
+  byId('show-new-run').setAttribute('aria-expanded', 'false');
+  byId('room-status').textContent = '';
+  if (use3D ?? (saved?.view !== 'flat')) {
+    byId('lobby').inert = true;
+    try { await enterClassroom(); }
+    finally { byId('lobby').inert = false; }
+  } else openFlat();
+}
+
 function showSaveMenu() {
+  drawChapterCards();
   const saved = readSavedGame();
   byId('resume-run').hidden = !saved;
   byId('saved-run-summary').hidden = !saved;

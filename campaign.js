@@ -1,5 +1,5 @@
 const chapters = [
-  { name: t("校園教室"), puzzle: t("追查 92% 截圖") },
+  { name: t("校園調查室"), puzzle: t("追查 92% 截圖") },
   { name: t("深夜電台"), puzzle: t("找出正確的錄音，重排四段暗號"), stations: {
     tapes: t("錄音架"), 'station-log': t("值班桌"), 'radio-console': t("播音台"),
   } },
@@ -46,6 +46,7 @@ function chapterNext() {
 function updateChapterProgress() {
   if (!chapter) return;
   const label = t("第 {0}/{1} 關・{2}", chapter + 1, chapters.length, modeLabel());
+  byId('room-guide').hidden = !assisted();
   const newsroom = chapter === newsroomChapter;
   const keys = chapter === 1 ? ['tape', 'station-log'] : ['archive-index', 'legend'];
   const count = newsroom ? Number(newsDraft.aligned) + Number(newsDraft.sourcesRead) : keys.filter((key) => chapterFound.has(key)).length;
@@ -244,6 +245,10 @@ function completeChapter(title, wrap) {
   heading.focus();
 }
 
+function pickHomeButton() {
+  return button(trailText('回主線選關', 'Choose a chapter'), returnToLobby, 'secondary');
+}
+
 function chapterEnding() {
   const wrap = element('div', 'case-stack');
   if (chapter === 1) {
@@ -253,14 +258,22 @@ function chapterEnding() {
     wrap.append(element('p', null, t("傳送台找回了 D09 原圖和澄清錄音。校園新聞即將直播，你要用這些資料核對更正稿。")),
       element('p', 'reply', vault), button(t("前往校園新聞編輯室"), nextChapter, 'primary'));
   } else {
-    wrap.append(buildBroadcastEnding(), button(t("從第一關再玩一次"), restart, 'primary'), button(t("回首頁換難度"), chooseDifficulty, 'secondary'));
+    wrap.append(buildBroadcastEnding());
+    if (pickedChapter === null) {
+      wrap.append(button(t("從第一關再玩一次"), restart, 'primary'), button(t("回首頁換難度"), chooseDifficulty, 'secondary'));
+    }
   }
+  if (pickedChapter !== null) wrap.append(pickHomeButton());
   return wrap;
 }
 
 function nextChapter() {
   const ready = chapter === 0 ? finished : clearedChapters.has(chapter);
   if (!ready || chapter >= newsroomChapter) return;
+  if (pickedChapter !== null) {
+    openPickedChapter(chapter + 1, difficulty, roomActive);
+    return;
+  }
   clearInterval(clockInterval);
   clearTimeout(revealTimer);
   revealTimer = null;

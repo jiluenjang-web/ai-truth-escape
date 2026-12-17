@@ -134,3 +134,15 @@ body:not(.playing-campaign) > .topbar .clock, body.playing-campaign #case-nav, b
 .proof-actions button { min-height: 44px; padding: .45rem .75rem; }
 .proof-actions button[aria-pressed="true"] { background: #ffcd82; color: #20180e; border-color: #ffcd82; }
 .harbor-shelf { margin-top: .85rem; }
+
+#chapter-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#chapter-cards .case-symbol { font-size: 1.36rem; letter-spacing: .04em; }
+#chapter-cards .lobby-case:first-child { --case-accent:#d4f88b; --case-tint:#324024; --case-night:#202e1e; }
+#chapter-cards .lobby-case:nth-child(2) { --case-accent:#ffcea1; --case-tint:#463126; --case-night:#30241e; }
+#chapter-cards .lobby-case:nth-child(3) { --case-accent:#98dfd9; --case-tint:#214045; --case-night:#152b2f; }
+#chapter-cards .lobby-case:last-child { --case-accent:#d7c3fa; --case-tint:#393048; --case-night:#262131; }
+#pick-level { margin-left:auto; min-height:2.65rem; font:inherit; padding:.28rem .65rem; border:1px solid #526852; border-radius:.5rem; background:#19251d; color:var(--ink); }
+@media(max-width:800px){
+  #chapter-cards { grid-template-columns:1fr; }
+  #chapter-note { order:1; width:100%; }
+}
